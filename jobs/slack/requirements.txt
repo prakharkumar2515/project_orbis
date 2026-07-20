@@ -1,0 +1,5 @@
+slack_sdk>=3.27.0
+neo4j>=5.18.0
+python-dotenv>=1.0.1
+tqdm>=4.66.0
+openai>=1.14.0
