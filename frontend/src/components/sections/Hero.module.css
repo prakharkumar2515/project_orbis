@@ -1,0 +1,103 @@
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 600px;
+  padding: 120px var(--space-10) var(--space-20);
+  background: radial-gradient(circle, #ffffff 0%, var(--color-bg-secondary) 100%);
+  text-align: center;
+  overflow: hidden;
+}
+
+/* Ambient blur orbs */
+.hero__orb_left,
+.hero__orb_right {
+  position: absolute;
+  width: 350px;
+  height: 350px;
+  border-radius: var(--radius-full);
+  filter: blur(100px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.hero__orb_left {
+  left: 138px;
+  top: 90px;
+  background: linear-gradient(45deg, #4285f4, #9b72cb);
+  opacity: 0.12;
+  animation: orb-drift-left 8s ease-in-out infinite alternate;
+}
+
+.hero__orb_right {
+  right: 138px;
+  top: 151px;
+  background: linear-gradient(225deg, #d91480, #f2a900);
+  opacity: 0.10;
+  animation: orb-drift-right 10s ease-in-out infinite alternate;
+}
+
+@keyframes orb-drift-left {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(-30px, 20px) scale(1.08); }
+}
+
+@keyframes orb-drift-right {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(25px, -15px) scale(1.06); }
+}
+
+/* Content sits above orbs */
+.hero__pill,
+.hero__heading,
+.hero__sub,
+.hero__actions {
+  position: relative;
+  z-index: 10;
+}
+
+/* Pill badge */
+.hero__pill {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: var(--space-8);
+  padding: 6px var(--space-4);
+  background-color: var(--color-bg-primary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-sm);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  letter-spacing: 0.02em;
+}
+
+/* Heading */
+.hero__heading {
+  max-width: var(--max-width-hero);
+  margin-bottom: var(--space-6);
+  font-size: var(--font-size-hero);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-text-primary);
+}
+
+/* Subtitle */
+.hero__sub {
+  max-width: 640px;
+  margin-bottom: var(--space-12);
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-normal);
+  letter-spacing: -0.01em;
+  color: var(--color-text-secondary);
+}
+
+/* CTA row */
+.hero__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}

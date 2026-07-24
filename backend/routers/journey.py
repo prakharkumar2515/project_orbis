@@ -1,0 +1,72 @@
+from typing import List
+from fastapi import APIRouter, Depends, status
+
+from dependencies import get_journey_service
+from services.journey_service import JourneyService
+from schema.journey import JourneyResponse, UserChatResponse, UserTaskResponse
+
+router = APIRouter(prefix="/journey", tags=["Journeys"])
+
+
+# @router.get("", response_model=List[JourneyResponse], status_code=status.HTTP_200_OK)
+# async def get_journeys(
+#     journey_service: BaseJourneyService = Depends(get_journey_service),
+# ):
+#     """Retrieve all user journeys, including complete chat histories and normalized messages."""
+#     return await journey_service.get_all_journeys()
+
+
+@router.get("/user-chats", response_model=List[UserChatResponse], status_code=status.HTTP_200_OK)
+async def get_user_chats(
+    username: str,
+    journey_service: JourneyService = Depends(get_journey_service),
+):
+    """Retrieve all chat summaries for a given user, based on their journey visibility and participant mapping."""
+    return await journey_service.get_user_chats(username)
+
+
+@router.get("/user-tasks", response_model=List[UserTaskResponse], status_code=status.HTTP_200_OK)
+async def get_user_tasks(
+    username: str,
+    journey_service: JourneyService = Depends(get_journey_service),
+):
+    """Retrieve all task summaries for a given user, based on their journey visibility and assignment mapping."""
+    return await journey_service.get_user_tasks(username)
+
+
+@router.get("/user-journeys", response_model=List[JourneyResponse], status_code=status.HTTP_200_OK)
+async def get_user_journeys(
+    username: str,
+    journey_service: JourneyService = Depends(get_journey_service),
+):
+    """Retrieve all journeys for a given user, including their resolved chats and tasks."""
+    return await journey_service.get_user_journeys(username)
+
+
+@router.get("/journey-data", status_code=status.HTTP_200_OK)
+async def get_journey_data(
+    username: str,
+    journey_id: str,
+    journey_service: JourneyService = Depends(get_journey_service),
+):
+    """Retrieve chats and messages for a specific journey."""
+    return await journey_service.get_journey_chats_and_messages(username, journey_id)
+
+
+@router.get("/chat-messages", status_code=status.HTTP_200_OK)
+async def get_chat_messages(
+    chat_id: str,
+    journey_service: JourneyService = Depends(get_journey_service),
+):
+    """Retrieve messages for a specific chat."""
+    return await journey_service.get_chat_messages(chat_id)
+
+
+@router.get("/task-details", status_code=status.HTTP_200_OK)
+async def get_task_details(
+    task_id: str,
+    journey_service: JourneyService = Depends(get_journey_service),
+):
+    """Retrieve complete details for a specific task."""
+    return await journey_service.get_task_details(task_id)
+

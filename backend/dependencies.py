@@ -1,9 +1,14 @@
+from pathlib import Path
 from fastapi import Depends
 
 from agent.orbis_agent import OrbisLangGraphAgent, create_orbis_agent
 from config import get_settings
 from registry.query_registry import BaseQueryRegistry, QueryRegistry
+from registry.auth_registry import BaseAuthRegistry, MongoAuthRegistry
+from registry.journey_registry import MongoJourneyRegistry
 from services.query_service import BaseQueryService, QueryService
+from services.auth_service import BaseAuthService, AuthService
+from services.journey_service import JourneyService
 
 
 def get_query_registry() -> BaseQueryRegistry:
@@ -24,3 +29,32 @@ def get_query_service(
 ) -> BaseQueryService:
     """Dependency provider for BaseQueryService with OrbisLangGraphAgent injected."""
     return QueryService(agent=agent)
+
+
+def get_mongo_db():
+    from database.documents import JourneyDocument
+    return JourneyDocument.get_settings().pymongo_db
+
+
+def get_auth_registry(db = Depends(get_mongo_db)) -> BaseAuthRegistry:
+    """Dependency provider for AuthRegistry — MongoDB-backed."""
+    return MongoAuthRegistry(db)
+
+
+def get_auth_service(
+    auth_registry: BaseAuthRegistry = Depends(get_auth_registry),
+) -> BaseAuthService:
+    """Dependency provider for AuthService with AuthRegistry injected."""
+    return AuthService(auth_registry=auth_registry)
+
+
+def get_journey_registry(db = Depends(get_mongo_db)) -> MongoJourneyRegistry:
+    """Dependency provider for JourneyRegistry — MongoDB-backed."""
+    return MongoJourneyRegistry(db)
+
+
+def get_journey_service(
+    journey_registry: MongoJourneyRegistry = Depends(get_journey_registry),
+) -> JourneyService:
+    """Dependency provider for JourneyService."""
+    return JourneyService(journey_registry=journey_registry)

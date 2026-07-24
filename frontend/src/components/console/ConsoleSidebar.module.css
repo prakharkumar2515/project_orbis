@@ -1,0 +1,386 @@
+/* ConsoleSidebar — scoped styles */
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  width: 320px;
+  flex-shrink: 0;
+  height: 100%;
+  background-color: var(--color-bg-secondary);
+  border-right: 1px solid var(--color-border-soft);
+  overflow: hidden;
+}
+
+/* ── Header ── */
+.sidebar__header {
+  flex-shrink: 0;
+  background-color: var(--color-bg-primary);
+  border-bottom: 1px solid var(--color-border-soft);
+  padding: var(--space-5);
+}
+
+.sidebar__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.sidebar__wordmark {
+  font-size: 17px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -0.425px;
+  color: var(--color-text-primary);
+}
+
+/* ── Scrollable body ── */
+.sidebar__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-5) var(--space-4);
+  gap: var(--space-6);
+  scrollbar-width: thin;
+  scrollbar-color: #e5e7eb transparent;
+}
+
+/* ── Section label ── */
+.section { display: flex; flex-direction: column; gap: 6px; }
+
+.section__label {
+  font-size: 10px;
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--color-text-secondary);
+  padding: 0 var(--space-2);
+}
+
+/* ── Journey dropdown ── */
+.journey_wrap { position: relative; }
+
+.journey_btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  background-color: var(--color-bg-primary);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-xl);
+  padding: 10px var(--space-3);
+  box-shadow: var(--shadow-xs);
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+.journey_btn:hover { border-color: var(--color-border); }
+
+.journey_btn__left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.journey_btn__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  background-color: var(--color-bg-tertiary);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-primary);
+  flex-shrink: 0;
+}
+
+.journey_btn__label {
+  font-size: 13px;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.325px;
+  color: var(--color-text-primary);
+}
+
+/* Dropdown list */
+.journey_dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 100;
+  list-style: none;
+  background-color: var(--color-bg-primary);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  animation: dropdown-appear 0.12s ease;
+}
+
+@keyframes dropdown-appear {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.journey_option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px var(--space-4);
+  font-size: 13px;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.1s ease;
+}
+.journey_option:hover { background-color: var(--color-bg-secondary); }
+.journey_option--active { color: var(--color-text-link); font-weight: var(--font-weight-semibold); }
+
+/* ── Chat / Tasks toggle ── */
+.toggle {
+  display: flex;
+  background-color: var(--color-bg-tertiary);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-lg);
+  padding: 4px;
+}
+
+.toggle__btn {
+  flex: 1;
+  padding: 6px 0;
+  border: none;
+  background: none;
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  border-radius: var(--radius-md);
+  transition: all 0.15s ease;
+}
+
+.toggle__btn--active {
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+  box-shadow: var(--shadow-xs);
+  border: 1px solid var(--color-border-soft);
+}
+
+/* ── New Chat button ── */
+.new_chat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: 8px 0;
+  background-color: var(--color-bg-primary);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-lg);
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.new_chat:hover {
+  background-color: var(--color-bg-secondary);
+  box-shadow: var(--shadow-xs);
+}
+
+/* ── Divider ── */
+.divider {
+  height: 1px;
+  background-color: var(--color-border-soft);
+  margin: calc(-1 * var(--space-2)) 0;
+}
+
+/* ── History ── */
+.history { display: flex; flex-direction: column; gap: 6px; }
+
+.history__group { display: flex; flex-direction: column; gap: 2px; }
+
+.history__group_label {
+  font-size: 10px;
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--color-text-secondary);
+  padding: 0 var(--space-2);
+  margin-bottom: 2px;
+}
+
+.history__item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 10px var(--space-3);
+  border: none;
+  background: none;
+  border-radius: var(--radius-xl);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.1s ease;
+}
+.history__item:hover { background-color: var(--color-bg-primary); }
+
+.history__item--active {
+  background-color: var(--color-bg-primary);
+  border: 1px solid var(--color-border-soft);
+  box-shadow: var(--shadow-xs);
+}
+
+.history__item_text {
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.history__item--active .history__item_text {
+  color: var(--color-text-link);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* ── Task Specific ── */
+.task_icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: var(--space-2);
+  flex-shrink: 0;
+}
+
+.task_icon--completed { color: #10b981; }
+.task_icon--active { color: var(--color-text-link); }
+.task_icon--pending { color: var(--color-text-muted); }
+
+.task_text--completed {
+  text-decoration: line-through;
+  color: var(--color-text-muted);
+}
+
+/* ── Footer ── */
+.sidebar__footer {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: var(--color-bg-primary);
+  border-top: 1px solid var(--color-border-soft);
+  padding: var(--space-4);
+}
+
+.user { display: flex; align-items: center; gap: var(--space-3); }
+
+.user__avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);
+  background: var(--gradient-brand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: var(--font-weight-bold);
+  color: #ffffff;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(66,133,244,0.25);
+}
+
+.user__info { display: flex; flex-direction: column; }
+
+.user__name {
+  font-size: 14px;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+  line-height: 1.2;
+}
+
+.user__role {
+  font-size: 11px;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+}
+
+.user__menu {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  border-radius: var(--radius-md);
+  transition: background-color 0.15s ease;
+}
+.user__menu:hover { background-color: var(--color-bg-secondary); }
+
+/* Blocked task styles in sidebar */
+.task_icon--blocked {
+  color: #dc2626 !important;
+}
+
+.task_text--blocked {
+  color: #dc2626 !important;
+}
+
+/* Styles for sibling Archive button in task list */
+.task_item_container {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.task_item_container .history__item {
+  flex: 1;
+  min-width: 0;
+}
+
+.archive_btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--color-border-soft);
+  background-color: var(--color-bg-primary);
+  border-radius: var(--radius-lg);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+
+.archive_btn:hover {
+  background-color: var(--color-bg-tertiary);
+  color: var(--color-text-primary);
+  border-color: var(--color-border);
+}
+
+/* Incomplete tasks count badge in sidebar toggle */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-text-link);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: var(--font-weight-bold);
+  height: 16px;
+  min-width: 16px;
+  padding: 0 5px;
+  border-radius: var(--radius-full);
+  margin-left: 6px;
+  vertical-align: middle;
+}

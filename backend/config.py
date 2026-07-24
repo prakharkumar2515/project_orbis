@@ -20,6 +20,10 @@ class Settings(BaseSettings):
     BASE_DIR: Path = Path(__file__).resolve().parent.parent.parent
     KUZU_DB_PATH: str = "./data/kuzu_db"
 
+    # MongoDB configuration
+    MONGO_URI: str = "mongodb://localhost:27017"
+    MONGO_DB_NAME: str = "project_orbis"
+
     # Worker configuration
     DELTA_SYNC_INTERVAL_SECONDS: int = 180
 

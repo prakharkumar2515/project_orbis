@@ -66,7 +66,44 @@ class OrbisLangGraphAgent:
     async def _generate_response_node(self, state: AgentState) -> Dict[str, Any]:
         """Node 3: Synthesize context and generate final response."""
         query = state.get("query", "")
-        answer = f"LangGraph Agent response for query: '{query}'. Orbis connective intelligence engine active."
+        context = state.get("context", [])
+
+        if not context:
+            answer = f"I couldn't find any relevant journeys, tasks, or chats matching '{query}' in our database."
+        else:
+            sections = []
+            
+            # Group by record type
+            journeys = [r for r in context if r.get("type") == "journey"]
+            tasks = [r for r in context if r.get("type") == "task"]
+            chats = [r for r in context if r.get("type") == "chat"]
+            users = [r for r in context if r.get("type") == "user"]
+            
+            if journeys:
+                j_names = ", ".join([f"'{j['name']}'" for j in journeys])
+                sections.append(f"Journeys: {j_names}.")
+            if tasks:
+                t_desc = []
+                for t in tasks:
+                    status_str = f"status: {t['status']}"
+                    if t.get('status') == 'Blocked':
+                        status_str = "⚠️ BLOCKED"
+                    elif t.get('status') == 'Completed':
+                        status_str = "✅ Completed"
+                    t_desc.append(f"'{t['title']}' ({t['id']}, {status_str})")
+                sections.append(f"Tasks: {', '.join(t_desc)}.")
+            if chats:
+                c_desc = []
+                for c in chats:
+                    c_desc.append(f"'{c['title']}' ({len(c['messages'])} messages)")
+                sections.append(f"Chats: {', '.join(c_desc)}.")
+            if users:
+                u_desc = ", ".join([f"{u['name']} ({u['role']})" for u in users])
+                sections.append(f"Users: {u_desc}.")
+                
+            summary = "\n- ".join([""] + sections)
+            answer = f"Here is what I found in the database for '{query}':{summary}"
+            
         return {
             "answer": answer,
             "status": "completed",

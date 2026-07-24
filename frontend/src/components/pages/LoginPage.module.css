@@ -1,0 +1,265 @@
+/* ============================================================
+   LoginPage scoped styles
+   Matches the Wonder "Orbis Login Page" design exactly.
+   ============================================================ */
+
+/* Full-page wrapper */
+.page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: #ffffff;
+  overflow: hidden;
+}
+
+/* --- Background: gradient orbs --- */
+.page__orb_left,
+.page__orb_right {
+  position: absolute;
+  width: 350px;
+  height: 350px;
+  border-radius: var(--radius-full);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.page__orb_left {
+  left: 216px;
+  top: 180px;
+  background: linear-gradient(45deg, #4285f4, #9b72cb);
+  filter: blur(100px);
+  opacity: 0.12;
+  animation: orb-drift-left 9s ease-in-out infinite alternate;
+}
+
+.page__orb_right {
+  right: 216px;
+  top: 270px;
+  background: linear-gradient(225deg, #d91480, #f2a900);
+  filter: blur(110px);
+  opacity: 0.10;
+  animation: orb-drift-right 11s ease-in-out infinite alternate;
+}
+
+@keyframes orb-drift-left {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(-24px, 18px) scale(1.06); }
+}
+
+@keyframes orb-drift-right {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(20px, -14px) scale(1.05); }
+}
+
+/* --- Background: dot grid (SVG overlay) --- */
+.page__grid {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* --- Centered main layout --- */
+.page__main {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  padding: var(--space-8);
+}
+
+/* --- Login card (600px wide container, no visible box) --- */
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 600px;
+  gap: var(--space-10);
+}
+
+/* Logo group */
+.card__logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.card__wordmark {
+  font-size: 15px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 1.5px;
+  color: var(--color-text-primary);
+}
+
+/* Footer links */
+.card__footer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.card__sep {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.card__link {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.card__link:hover {
+  color: var(--color-text-primary);
+}
+
+/* --- Form --- */
+.form {
+  display: flex;
+  flex-direction: column;
+  width: 360px;
+  gap: var(--space-4);
+}
+
+.form__error {
+  font-size: var(--font-size-xs);
+  color: #dc2626;
+  text-align: center;
+  padding: var(--space-2) var(--space-4);
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: var(--radius-lg);
+}
+
+/* Individual field wrapper */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+/* Visually hidden label (the design shows no visible labels — placeholder carries meaning) */
+.field__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+/* Input wrapper — pill shape matching the design */
+.field__input_wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background-color: var(--color-bg-primary);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: var(--radius-full);
+  padding: 12px var(--space-5);
+  gap: var(--space-3);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.field__input_wrap:focus-within {
+  border-color: rgba(0, 0, 0, 0.3);
+  box-shadow: 0 0 0 3px rgba(66, 133, 244, 0.1);
+}
+
+.field__icon {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+}
+
+.field__input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-family: var(--font-family);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+  outline: none;
+  min-width: 0;
+}
+
+.field__input::placeholder {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-regular);
+}
+
+/* Show/hide password toggle */
+.field__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  color: var(--color-text-secondary);
+  flex-shrink: 0;
+  transition: color 0.15s ease;
+}
+
+.field__toggle:hover {
+  color: var(--color-text-primary);
+}
+
+/* --- Submit button --- */
+.submit {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: 12px var(--space-5);
+  background-color: var(--color-text-primary);
+  color: #ffffff;
+  border: none;
+  border-radius: var(--radius-full);
+  font-family: var(--font-family);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.05);
+  transition: background-color 0.18s ease, transform 0.1s ease, box-shadow 0.18s ease;
+}
+
+.submit:hover:not(:disabled) {
+  background-color: #2d2d2d;
+  box-shadow: 0px 6px 16px rgba(0, 0, 0, 0.12);
+}
+
+.submit:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Loading spinner */
+.submit__spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #ffffff;
+  border-radius: var(--radius-full);
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

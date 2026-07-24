@@ -147,3 +147,47 @@ Orbis reads and processes continuous events using a 3-tier ingestion architectur
    - **Real-time Event Feed & Drift Inbox** (role-filtered alerts with quick actions).
    - **Cross-Tool Query Bar** (Natural language answers with citations).
    - **Spec Synthesizer Hub** (Export ready-to-execute agent specs).
+
+## Frontend Implementation Plan (React + Vite)
+
+The frontend will be built using a minimal, ultra-clean design language matching the `Google Antigravity` aesthetic (massive typography, tight tracking, pill-shaped buttons, white/light-gray backgrounds, and high-contrast charcoal text). 
+Fonts: `Google Sans Flex` (General UI) and `Google Sans Code` (Data/Terminal snippets).
+
+### [NEW] `frontend/src/components/LandingPage.jsx`
+The public-facing marketing page.
+- **Top Navbar:** Minimalist header with Logo and standard navigation links.
+- **Hero Section:** Massive bold headline (`text-[72px] tracking-[-3px]`), concise subtitle, and a pill-shaped solid dark primary CTA button alongside a "Watch Demo" button.
+- **Demo Video:** A large `1000x600` wrapper container with extra-large rounded corners (`rounded-[24px]`) featuring a subtle gradient background and a floating central Play button.
+- **Integrations Banner:** A clean horizontal strip showcasing single-color tool logos (Slack, GitHub, Notion, Linear, Jira, Hubspot, Salesforce).
+- **Use Cases Section:** Three alternating large-scale blocks demonstrating the core value props:
+  1. **New Employee Onboarding:** Features a mock query "What is the status of Project Helios?" displaying a synthesized answer compiling data from Jira, Notion, and Slack with floating citation tags. Pitch Angle: "From 3 weeks to 3 days."
+  2. **Sales Enablement:** Features a mock "Draft Email" generated instantly by querying Hubspot, Salesforce, and Drive for SOC2 compliance. Pitch Angle: "Close deals 30% faster."
+  3. **Incident Response:** Features a dark-themed mock terminal window resolving a database timeout error by synthesizing past GitHub PRs and Notion post-mortems. Pitch Angle: "Minimize system downtime."
+
+### [NEW] `frontend/src/components/Login.jsx`
+The application entry point.
+- **Layout:** A minimal, centered single-column credential form inside a `600px` container.
+- **Title:** "Initialize your connective intelligence" using `text-[52px]` bold tight text.
+- **Fields:** Pill-shaped email and password inputs with hover/focus ring transitions.
+- **Submit:** Solid dark primary CTA button.
+- **SSO:** Minimal gray pill triggers for Slack and GitHub authentication.
+
+### [NEW] `frontend/src/components/Console.jsx`
+The core Orbis intelligence workspace.
+- **Left Sidebar:** A clean ChatGPT-style sidebar pinned to the extreme left. Features the Orbis Core logo at the top, a new **Active Journey Dropdown**, a **Chat History / Journey Tasks toggle**, a full-width **+ New Chat** button, a clean text-only list of historical queries grouped by date, and the logged-in user profile at the bottom.
+- **Main Area:** Features minimalist, whitespace-heavy tabs (currently just "Drift Detector") separated by simple typography and subtle indicators.
+- **Query Feed:** A central chat-like interface displaying Orbis AI responses, cited sources (e.g., GitHub PRs, Slack messages), and context graph outputs.
+- **Input Bar:** A fixed bottom input bar for natural language querying.
+
+### [NEW] `frontend/src/components/Journey.jsx`
+The personalized employee onboarding and objective workspace.
+- **Layout:** 2-column architecture sharing the exact same foundation as the Console Page.
+- **Left Sidebar:** Displays the active journey's checklist of tasks with clear status indicators (Green Check for Completed, Active, Pending) instead of historical chats. The "+ New Chat" button is removed from this view to maintain focus.
+- **Main Area (Full-Bleed Chat):** A hyper-focused, full-bleed chat window perfectly mirroring the Orbis Console structure. The top header matches the Console ("WORKSPACE CONSOLE"), and the chat input bar and feed are identical in size, alignment, and styling. The active Task Title, along with the primary "Mark Complete" CTA and a secondary warning-styled "Blocked" button, are integrated deeply into the chat feed header. The Task Description and Linked Resources are beautifully embedded directly within the chat stream, completely removing the need for a separate right panel.
+- **Aesthetic:** Exact parity with the Orbis Console Page, inheriting the same transparent dot-grid and colorful blurred-bubble background, Vercel/Linear inspired minimalism, heavy use of white space, and precise accent colors (like `#10b981` for completed states).
+
+## User Review Required
+> [!IMPORTANT]
+> - All UI mockups (Login, Landing, Console, and Journey) have been finalized in Wonder.
+> - Do you approve this detailed frontend implementation plan for building the React components?
+> - Are we clear to execute `npx create-vite` to initialize the `frontend/` directory and begin coding?

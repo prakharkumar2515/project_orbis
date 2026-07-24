@@ -1,24 +1,10 @@
-from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel, Field
 
 from dependencies import get_query_service
 from services.query_service import BaseQueryService
+from schema.query import QueryRequest, QueryResponse
 
 router = APIRouter(prefix="/query", tags=["Query Engine"])
-
-
-class QueryRequest(BaseModel):
-    query: str = Field(..., min_length=1, description="Natural language query across company tools")
-    user_id: Optional[str] = Field(None, description="ID of the user making the query")
-    filters: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Optional search filters")
-
-
-class QueryResponse(BaseModel):
-    query: str
-    history: List[str] = Field(default_factory=list)
-    answer: str
-    timestamp: str
 
 
 @router.post("", response_model=QueryResponse, status_code=status.HTTP_200_OK)
