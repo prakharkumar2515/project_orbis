@@ -108,7 +108,7 @@ const AssistantMessage = ({ message }) => (
  * Mirrors ConsoleWorkspace visually, but has the task header, description,
  * and CTA buttons deeply integrated into the chat feed.
  */
-const JourneyWorkspace = ({ selectedTask }) => {
+const JourneyWorkspace = ({ selectedTask, onSendMessage }) => {
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState([]);
   const feedRef = useRef(null);
@@ -129,13 +129,17 @@ const JourneyWorkspace = ({ selectedTask }) => {
   const handleSend = () => {
     const text = input.trim();
     if (!text) return;
-    const newMsg = {
-      id: `m-${Date.now()}`,
-      role: 'user',
-      content: text,
-      timestamp: new Date().toISOString(),
-    };
-    setMessages((prev) => [...prev, newMsg]);
+    if (onSendMessage) {
+      onSendMessage(selectedTask.taskChat?.chatId || '', text, selectedTask.id);
+    } else {
+      const newMsg = {
+        id: `m-${Date.now()}`,
+        role: 'user',
+        content: text,
+        timestamp: new Date().toISOString(),
+      };
+      setMessages((prev) => [...prev, newMsg]);
+    }
     setInput('');
   };
 

@@ -174,3 +174,13 @@ class CreateMessageResponse(BaseModel):
     client_message_id: str = Field(..., description="Client-side temp message ID")
     message_content: str = Field(..., description="Message content")
     added_record: AddedRecord = Field(..., description="The created message record details")
+
+
+class StreamAgentResponseRequest(BaseModel):
+    username: str = Field(..., description="Username of the message sender")
+    journey_id: str = Field(..., description="Journey ID the chat belongs to")
+    client_chat_id: Optional[str] = Field(None, description="Client-side temp chat ID if new chat")
+    chat_id: Optional[str] = Field(None, description="Chat ID if existing chat")
+    client_message_id: str = Field(..., description="Client-side temp message identifier")
+    message_content: str = Field(..., description="Content of the message")
+    task_id: Optional[str] = Field(..., description="Task ID the chat belongs to")

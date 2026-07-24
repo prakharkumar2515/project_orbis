@@ -285,7 +285,7 @@ const ConsolePage = () => {
     setSelectedJourneyId(journeyId);
   };
 
-  const handleSendMessage = async (chatId, messageContent) => {
+  const handleSendMessage = async (chatId, messageContent, taskId = null) => {
     const clientMsgId = `m-${Date.now()}`;
     const localMsg = {
       id: clientMsgId,
@@ -295,116 +295,195 @@ const ConsolePage = () => {
     };
 
     // Update local state messages first
-    setUserChats((prevChats) =>
-      prevChats.map((c) =>
-        c.id === chatId ? { ...c, messages: [...(c.messages || []), localMsg] } : c
-      )
-    );
-
-    if (chatId.startsWith('chat_')) {
-      try {
-        const userJson = localStorage.getItem('orbis_user');
-        const username = userJson ? JSON.parse(userJson).username : 'admin';
-        const chatItem = userChats.find((c) => c.id === chatId);
-        const journeyId = chatItem ? chatItem.journeyId : 'emp_001_space';
-
-        const headers = {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('orbis_token')}`,
-        };
-
-        const response = await fetch('http://localhost:8000/api/v1/journey/create-chat', {
-          method: 'POST',
-          headers,
-          body: JSON.stringify({
-            username,
-            journey_id: journeyId,
-            client_chat_id: chatId,
-            client_message_id: clientMsgId,
-            message_content: messageContent,
-          }),
-        });
-
-        if (response.ok) {
-          const data = await response.json();
-          const added = data.added_record;
-
-          setUserChats((prevChats) =>
-            prevChats.map((c) => {
-              if (c.id === chatId) {
-                return {
-                  ...c,
-                  id: added.chat_id,
-                  title: messageContent.substring(0, 50),
-                  messages: added.messages.map((m) => ({
-                    id: m.id,
-                    role: m.role === username ? 'user' : 'assistant',
-                    content: m.content,
-                    timestamp: m.timestamp,
-                  })),
-                };
+    if (taskId) {
+      setUserTasks((prevTasks) =>
+        prevTasks.map((t) =>
+          t.id === taskId
+            ? {
+                ...t,
+                taskChat: {
+                  ...t.taskChat,
+                  messages: [...(t.taskChat?.messages || []), localMsg],
+                },
               }
-              return c;
-            })
-          );
-
-          setSelectedChatId(added.chat_id);
-        }
-      } catch (err) {
-        console.error("Failed to create chat in backend:", err);
-      }
+            : t
+        )
+      );
     } else {
-      try {
-        const userJson = localStorage.getItem('orbis_user');
-        const username = userJson ? JSON.parse(userJson).username : 'admin';
-        const chatItem = userChats.find((c) => c.id === chatId);
-        const journeyId = chatItem ? chatItem.journeyId : 'emp_001_space';
+      setUserChats((prevChats) =>
+        prevChats.map((c) =>
+          c.id === chatId ? { ...c, messages: [...(c.messages || []), localMsg] } : c
+        )
+      );
+    }
 
-        const headers = {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('orbis_token')}`,
-        };
+    try {
+      const userJson = localStorage.getItem('orbis_user');
+      const username = userJson ? JSON.parse(userJson).username : 'admin';
+      const chatItem = userChats.find((c) => c.id === chatId);
+      const taskItem = userTasks.find((t) => t.id === taskId);
+      const journeyId = taskItem ? taskItem.journeyId : (chatItem ? chatItem.journeyId : 'emp_001_space');
+      const isNewChat = chatId.startsWith('chat_');
 
-        const response = await fetch('http://localhost:8000/api/v1/journey/create-message', {
-          method: 'POST',
-          headers,
-          body: JSON.stringify({
-            username,
-            journey_id: journeyId,
-            chat_id: chatId,
-            client_message_id: clientMsgId,
-            message_content: messageContent,
-          }),
-        });
+      const body = {
+        username,
+        journey_id: journeyId,
+        client_message_id: clientMsgId,
+        message_content: messageContent,
+      };
 
-        if (response.ok) {
-          const data = await response.json();
-          const added = data.added_record;
-
-          setUserChats((prevChats) =>
-            prevChats.map((c) => {
-              if (c.id === chatId) {
-                const filteredMessages = (c.messages || []).filter(m => m.id !== clientMsgId);
-                return {
-                  ...c,
-                  messages: [
-                    ...filteredMessages,
-                    ...added.messages.map((m) => ({
-                      id: m.id,
-                      role: m.role === username ? 'user' : 'assistant',
-                      content: m.content,
-                      timestamp: m.timestamp,
-                    })),
-                  ],
-                };
-              }
-              return c;
-            })
-          );
-        }
-      } catch (err) {
-        console.error("Failed to add message to existing chat in backend:", err);
+      if (isNewChat) {
+        body.client_chat_id = chatId;
+      } else {
+        body.chat_id = chatId;
       }
+
+      if (taskId) {
+        body.task_id = taskId;
+      }
+
+      const headers = {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${localStorage.getItem('orbis_token')}`,
+      };
+
+      const response = await fetch('http://localhost:8000/api/v1/journey/stream-agent-response', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(body),
+      });
+
+      if (!response.ok) throw new Error("Stream connection failed");
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      let assistantMsgId = `orbis-temp-${Date.now()}`;
+      let resolvedChatId = chatId;
+      let hasInitializedAssistant = false;
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n\n');
+        buffer = lines.pop();
+
+        for (const line of lines) {
+          if (line.startsWith('data: ')) {
+            const dataStr = line.slice(6).trim();
+            if (dataStr === '[DONE]') break;
+
+            try {
+              const payload = JSON.parse(dataStr);
+              const { content, id: assistantRealId, chat_id: dbChatId, timestamp } = payload;
+
+              if (!hasInitializedAssistant) {
+                hasInitializedAssistant = true;
+                assistantMsgId = assistantRealId;
+
+                if (taskId) {
+                  setUserTasks((prevTasks) =>
+                    prevTasks.map((t) => {
+                      if (t.id === taskId) {
+                        const cleanMsgs = (t.taskChat?.messages || []).map((m) =>
+                          m.id === clientMsgId ? { ...m, timestamp: new Date().toISOString() } : m
+                        );
+                        return {
+                          ...t,
+                          taskChat: {
+                            ...t.taskChat,
+                            chatId: dbChatId,
+                            messages: [
+                              ...cleanMsgs,
+                              {
+                                id: assistantMsgId,
+                                role: 'assistant',
+                                content: content,
+                                timestamp: timestamp,
+                              },
+                            ],
+                          },
+                        };
+                      }
+                      return t;
+                    })
+                  );
+                } else {
+                  setUserChats((prevChats) =>
+                    prevChats.map((c) => {
+                      if (c.id === resolvedChatId) {
+                        const cleanMsgs = (c.messages || []).map((m) =>
+                          m.id === clientMsgId ? { ...m, timestamp: new Date().toISOString() } : m
+                        );
+                        return {
+                          ...c,
+                          id: dbChatId,
+                          title: isNewChat ? messageContent.substring(0, 50) : c.title,
+                          messages: [
+                            ...cleanMsgs,
+                            {
+                              id: assistantMsgId,
+                              role: 'assistant',
+                              content: content,
+                              timestamp: timestamp,
+                            },
+                          ],
+                        };
+                      }
+                      return c;
+                    })
+                  );
+                }
+
+                resolvedChatId = dbChatId;
+                if (!taskId) {
+                  setSelectedChatId(dbChatId);
+                }
+              } else {
+                if (taskId) {
+                  setUserTasks((prevTasks) =>
+                    prevTasks.map((t) => {
+                      if (t.id === taskId) {
+                        return {
+                          ...t,
+                          taskChat: {
+                            ...t.taskChat,
+                            messages: (t.taskChat?.messages || []).map((m) =>
+                              m.id === assistantMsgId ? { ...m, content: m.content + content } : m
+                            ),
+                          },
+                        };
+                      }
+                      return t;
+                    })
+                  );
+                } else {
+                  setUserChats((prevChats) =>
+                    prevChats.map((c) => {
+                      if (c.id === resolvedChatId) {
+                        return {
+                          ...c,
+                          messages: (c.messages || []).map((m) =>
+                            m.id === assistantMsgId ? { ...m, content: m.content + content } : m
+                          ),
+                        };
+                      }
+                      return c;
+                    })
+                  );
+                }
+              }
+            } catch (err) {
+              console.error("Failed to parse stream packet:", err);
+            }
+          }
+        }
+      }
+    } catch (err) {
+      console.error("Error streaming agent response:", err);
     }
   };
 
@@ -491,7 +570,7 @@ const ConsolePage = () => {
             <p>Great! All your tasks for this journey are completed, nothing is pending.</p>
           </div>
         ) : selectedTask ? (
-          <JourneyWorkspace selectedTask={selectedTask} />
+          <JourneyWorkspace selectedTask={selectedTask} onSendMessage={handleSendMessage} />
         ) : (
           <ConsoleWorkspace selectedChat={undefined} onSendMessage={handleSendMessage} />
         )}

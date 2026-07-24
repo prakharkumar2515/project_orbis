@@ -1,6 +1,9 @@
 from abc import ABC, abstractmethod
 from typing import Any, Dict, List, Optional
 from datetime import datetime, timezone
+import asyncio
+import json
+import time
 
 from registry.journey_registry import MongoJourneyRegistry
 from utils.orbis_uuid import generate_prefixed_uuid, generate_uuidv7_str
@@ -351,4 +354,77 @@ class JourneyService:
                 ]
             }
         }
+
+    async def orchestrate_stream_setup(
+        self,
+        username: str,
+        journey_id: str,
+        client_chat_id: Optional[str],
+        chat_id: Optional[str],
+        client_message_id: str,
+        message_content: str
+    ) -> tuple[str, str, str, str]:
+        """
+        Verify access, create chat if new, save user message, and resolve assistant message details.
+        Returns: (chat_id, user_message_id, assistant_message_id, assistant_timestamp)
+        """
+        # 1. Verify user journey access
+        await self.verify_access(username, journey_id)
+
+        # 2. Resolve chat ID
+        resolved_chat_id = chat_id
+        if client_chat_id:
+            resolved_chat_id = await self.generate_id("chat")
+            current_time = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            title = message_content[:50]
+            await self.create_new_chat(resolved_chat_id, title, current_time, username, journey_id)
+
+        # 3. Create user message record
+        user_message_id = await self.generate_id("message")
+        current_time = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        await self.create_new_message(user_message_id, resolved_chat_id, message_content, current_time, username)
+
+        # 4. Generate assistant message details (currenttime_2)
+        assistant_message_id = await self.generate_id("message")
+        current_time_2 = time.time() + 2
+        assistant_timestamp = datetime.fromtimestamp(current_time_2, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+        return resolved_chat_id, user_message_id, assistant_message_id, assistant_timestamp
+
+    async def get_streaming_agent_response(
+        self,
+        chat_id: str,
+        assistant_message_id: str,
+        assistant_timestamp: str,
+        message_content: str,
+        task_id: str
+    ):
+        """
+        Stream mock agent response word-by-word and save the completed message to MongoDB.
+        """
+        mock_response = (
+            f"Hello! I am Orbis AI, your digital assistant for the journey. "
+            f"I have received your message: '{message_content}'. Let's work together to complete your tasks!{task_id}"
+        )
+
+        words = mock_response.split(" ")
+        accumulated_content = ""
+
+        for i, word in enumerate(words):
+            chunk = word if i == 0 else " " + word
+            accumulated_content += chunk
+
+            yield f"data: {json.dumps({'content': chunk, 'id': assistant_message_id, 'username': 'orbis', 'timestamp': assistant_timestamp, 'chat_id': chat_id})}\n\n"
+            await asyncio.sleep(0.08)
+
+        # Store message to DB
+        await self.create_new_message(
+            message_id=assistant_message_id,
+            chat_id=chat_id,
+            content=accumulated_content,
+            current_time=assistant_timestamp,
+            username="orbis"
+        )
+
+        yield "data: [DONE]\n\n"
 

@@ -1,9 +1,10 @@
 from typing import List
 from fastapi import APIRouter, Depends, status, HTTPException
+from fastapi.responses import StreamingResponse
 
 from dependencies import get_journey_service
 from services.journey_service import JourneyService
-from schema.journey import JourneyResponse, UserChatResponse, UserTaskResponse, CreateChatRequest, CreateChatResponse, CreateMessageRequest, CreateMessageResponse
+from schema.journey import JourneyResponse, UserChatResponse, UserTaskResponse, CreateChatRequest, CreateChatResponse, CreateMessageRequest, CreateMessageResponse, StreamAgentResponseRequest
 
 router = APIRouter(prefix="/journey", tags=["Journeys"])
 
@@ -105,6 +106,41 @@ async def create_message(
             chat_id=request.chat_id,
             client_message_id=request.client_message_id,
             message_content=request.message_content
+        )
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=str(e)
+        )
+
+
+@router.post("/stream-agent-response")
+async def stream_agent_response(
+    request: StreamAgentResponseRequest,
+    journey_service: JourneyService = Depends(get_journey_service),
+):
+    """Orchestrate chat/message storage and stream mock agent response via SSE."""
+    try:
+        # 1. Orchestrate initial setup (access check, chat/message DB creation)
+        chat_id, user_message_id, assistant_message_id, assistant_timestamp = await journey_service.orchestrate_stream_setup(
+            username=request.username,
+            journey_id=request.journey_id,
+            client_chat_id=request.client_chat_id,
+            chat_id=request.chat_id,
+            client_message_id=request.client_message_id,
+            message_content=request.message_content
+        )
+
+        # 2. Return SSE streaming response using the async generator
+        return StreamingResponse(
+            journey_service.get_streaming_agent_response(
+                chat_id=chat_id,
+                assistant_message_id=assistant_message_id,
+                assistant_timestamp=assistant_timestamp,
+                message_content=request.message_content,
+                task_id=request.task_id
+            ),
+            media_type="text/event-stream"
         )
     except ValueError as e:
         raise HTTPException(
