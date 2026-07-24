@@ -183,4 +183,4 @@ class StreamAgentResponseRequest(BaseModel):
     chat_id: Optional[str] = Field(None, description="Chat ID if existing chat")
     client_message_id: str = Field(..., description="Client-side temp message identifier")
     message_content: str = Field(..., description="Content of the message")
-    task_id: Optional[str] = Field(..., description="Task ID the chat belongs to")
+    task_id: Optional[str] = Field(None, description="Task ID the chat belongs to")

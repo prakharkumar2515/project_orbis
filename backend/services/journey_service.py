@@ -397,14 +397,15 @@ class JourneyService:
         assistant_message_id: str,
         assistant_timestamp: str,
         message_content: str,
-        task_id: str
+        task_id: Optional[str] = None
     ):
         """
         Stream mock agent response word-by-word and save the completed message to MongoDB.
         """
+        task_suffix = f" for task {task_id}" if task_id else ""
         mock_response = (
             f"Hello! I am Orbis AI, your digital assistant for the journey. "
-            f"I have received your message: '{message_content}'. Let's work together to complete your tasks!{task_id}"
+            f"I have received your message: '{message_content}'. Let's work together to complete your tasks!{task_suffix}"
         )
 
         words = mock_response.split(" ")
