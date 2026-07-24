@@ -285,6 +285,129 @@ const ConsolePage = () => {
     setSelectedJourneyId(journeyId);
   };
 
+  const handleSendMessage = async (chatId, messageContent) => {
+    const clientMsgId = `m-${Date.now()}`;
+    const localMsg = {
+      id: clientMsgId,
+      role: 'user',
+      content: messageContent,
+      timestamp: new Date().toISOString(),
+    };
+
+    // Update local state messages first
+    setUserChats((prevChats) =>
+      prevChats.map((c) =>
+        c.id === chatId ? { ...c, messages: [...(c.messages || []), localMsg] } : c
+      )
+    );
+
+    if (chatId.startsWith('chat_')) {
+      try {
+        const userJson = localStorage.getItem('orbis_user');
+        const username = userJson ? JSON.parse(userJson).username : 'admin';
+        const chatItem = userChats.find((c) => c.id === chatId);
+        const journeyId = chatItem ? chatItem.journeyId : 'emp_001_space';
+
+        const headers = {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('orbis_token')}`,
+        };
+
+        const response = await fetch('http://localhost:8000/api/v1/journey/create-chat', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            username,
+            journey_id: journeyId,
+            client_chat_id: chatId,
+            client_message_id: clientMsgId,
+            message_content: messageContent,
+          }),
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          const added = data.added_record;
+
+          setUserChats((prevChats) =>
+            prevChats.map((c) => {
+              if (c.id === chatId) {
+                return {
+                  ...c,
+                  id: added.chat_id,
+                  title: messageContent.substring(0, 50),
+                  messages: added.messages.map((m) => ({
+                    id: m.id,
+                    role: m.role === username ? 'user' : 'assistant',
+                    content: m.content,
+                    timestamp: m.timestamp,
+                  })),
+                };
+              }
+              return c;
+            })
+          );
+
+          setSelectedChatId(added.chat_id);
+        }
+      } catch (err) {
+        console.error("Failed to create chat in backend:", err);
+      }
+    } else {
+      try {
+        const userJson = localStorage.getItem('orbis_user');
+        const username = userJson ? JSON.parse(userJson).username : 'admin';
+        const chatItem = userChats.find((c) => c.id === chatId);
+        const journeyId = chatItem ? chatItem.journeyId : 'emp_001_space';
+
+        const headers = {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('orbis_token')}`,
+        };
+
+        const response = await fetch('http://localhost:8000/api/v1/journey/create-message', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            username,
+            journey_id: journeyId,
+            chat_id: chatId,
+            client_message_id: clientMsgId,
+            message_content: messageContent,
+          }),
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          const added = data.added_record;
+
+          setUserChats((prevChats) =>
+            prevChats.map((c) => {
+              if (c.id === chatId) {
+                const filteredMessages = (c.messages || []).filter(m => m.id !== clientMsgId);
+                return {
+                  ...c,
+                  messages: [
+                    ...filteredMessages,
+                    ...added.messages.map((m) => ({
+                      id: m.id,
+                      role: m.role === username ? 'user' : 'assistant',
+                      content: m.content,
+                      timestamp: m.timestamp,
+                    })),
+                  ],
+                };
+              }
+              return c;
+            })
+          );
+        }
+      } catch (err) {
+        console.error("Failed to add message to existing chat in backend:", err);
+      }
+    }
+  };
+
   const selectedJourney = journeys.find((j) => j.id === selectedJourneyId);
 
   // Gather chats globally or filtered by selected journey
@@ -359,7 +482,7 @@ const ConsolePage = () => {
               <p>Ask Orbis AI anything about this journey or start a new chat by clicking <strong>New Chat</strong> in the sidebar.</p>
             </div>
           ) : (
-            <ConsoleWorkspace selectedChat={selectedChat} />
+            <ConsoleWorkspace selectedChat={selectedChat} onSendMessage={handleSendMessage} />
           )
         ) : selectedJourneyId !== 'my_space' && activeTasks.length === 0 ? (
           <div className={styles.empty_state_screen}>
@@ -370,7 +493,7 @@ const ConsolePage = () => {
         ) : selectedTask ? (
           <JourneyWorkspace selectedTask={selectedTask} />
         ) : (
-          <ConsoleWorkspace selectedChat={undefined} />
+          <ConsoleWorkspace selectedChat={undefined} onSendMessage={handleSendMessage} />
         )}
       </main>
     </div>

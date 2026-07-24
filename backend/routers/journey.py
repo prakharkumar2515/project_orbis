@@ -1,9 +1,9 @@
 from typing import List
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, status, HTTPException
 
 from dependencies import get_journey_service
 from services.journey_service import JourneyService
-from schema.journey import JourneyResponse, UserChatResponse, UserTaskResponse
+from schema.journey import JourneyResponse, UserChatResponse, UserTaskResponse, CreateChatRequest, CreateChatResponse, CreateMessageRequest, CreateMessageResponse
 
 router = APIRouter(prefix="/journey", tags=["Journeys"])
 
@@ -69,4 +69,46 @@ async def get_task_details(
 ):
     """Retrieve complete details for a specific task."""
     return await journey_service.get_task_details(task_id)
+
+
+@router.post("/create-chat", response_model=CreateChatResponse, status_code=status.HTTP_201_CREATED)
+async def create_chat(
+    request: CreateChatRequest,
+    journey_service: JourneyService = Depends(get_journey_service),
+):
+    """Create a new chat session and its first message after validating journey access."""
+    try:
+        return await journey_service.create_chat_record(
+            username=request.username,
+            journey_id=request.journey_id,
+            client_chat_id=request.client_chat_id,
+            client_message_id=request.client_message_id,
+            message_content=request.message_content
+        )
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=str(e)
+        )
+
+
+@router.post("/create-message", response_model=CreateMessageResponse, status_code=status.HTTP_201_CREATED)
+async def create_message(
+    request: CreateMessageRequest,
+    journey_service: JourneyService = Depends(get_journey_service),
+):
+    """Create a new message in an existing chat thread after validating journey access."""
+    try:
+        return await journey_service.create_message_record(
+            username=request.username,
+            journey_id=request.journey_id,
+            chat_id=request.chat_id,
+            client_message_id=request.client_message_id,
+            message_content=request.message_content
+        )
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=str(e)
+        )
 

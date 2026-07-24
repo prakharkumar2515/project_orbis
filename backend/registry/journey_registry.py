@@ -1,4 +1,5 @@
 from typing import Any, Dict, List, Optional
+from utils.orbis_uuid import generate_prefixed_uuid, generate_uuidv7_str
 
 class MongoJourneyRegistry:
     """Journey Registry backed by MongoDB via Beanie, supporting fully normalized schemas."""
@@ -197,6 +198,13 @@ class MongoJourneyRegistry:
 
         return api_journeys
         '''
+
+    async def generate_id(self, entity_type: str) -> str:
+        return await generate_prefixed_uuid(
+            entity_type=entity_type,
+            get_prefix_fn=self.get_prefix_by_type,
+            uuid_fn=generate_uuidv7_str
+        )
 
     async def get_journey_ids_by_username(self, username: str) -> List[str]:
         db = self.db
@@ -424,4 +432,38 @@ class MongoJourneyRegistry:
             "resources": related_resources,
             "taskChat": task_chat
         }
+
+    async def get_prefix_by_type(self, entity_type: str) -> str:
+        db = self.db
+        try:
+            doc = await db.prefix_mapping.find_one({"type": entity_type.lower()})
+            if doc and "prefix" in doc:
+                return doc["prefix"]
+        except Exception:
+            pass
+
+        # Static fallback
+        fallbacks = {
+            "journey": "j",
+            "task": "t",
+            "user": "u",
+            "resource": "r",
+            "chat": "c",
+            "message": "m"
+        }
+        prefix = fallbacks.get(entity_type.lower())
+        if not prefix:
+            raise ValueError(f"Unsupported entity type: {entity_type}")
+        return prefix
+
+    async def verify_user_journey_access(self, username: str, journey_id: str) -> bool:
+        db = self.db
+        journey_ids = [journey_id]
+        if journey_id == "emp_001_space":
+            journey_ids.append("emp_001_spaec")
+        elif journey_id == "emp_001_spaec":
+            journey_ids.append("emp_001_space")
+            
+        doc = await db.user_journeys.find_one({"username": username, "journey_id": {"$in": journey_ids}})
+        return doc is not None
 

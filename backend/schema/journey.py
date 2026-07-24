@@ -126,3 +126,51 @@ class UserTaskResponse(BaseModel):
     assignedOn: Optional[str] = Field(None, description="ISO 8601 formatted date/time of assignment")
     journeyId: Optional[str] = Field(None, description="ID of the journey this task belongs to")
     journeyName: Optional[str] = Field(None, description="Name of the journey this task belongs to")
+
+
+class CreateChatRequest(BaseModel):
+    username: str = Field(..., description="Username of the chat creator")
+    journey_id: str = Field(..., description="Journey ID this chat is associated with")
+    client_chat_id: str = Field(..., description="Client-side temp chat identifier")
+    client_message_id: str = Field(..., description="Client-side temp message identifier")
+    message_content: str = Field(..., description="Content of the initial message")
+
+
+class NewChatMessage(BaseModel):
+    id: str = Field(..., description="Message identifier")
+    role: str = Field(..., description="Message role or sender username")
+    content: str = Field(..., description="Content of the message")
+    timestamp: str = Field(..., description="ISO 8601 formatted message timestamp")
+
+
+class AddedRecord(BaseModel):
+    username: str = Field(..., description="Username of the creator")
+    journey_id: str = Field(..., description="Journey ID of the chat")
+    chat_id: str = Field(..., description="Newly created chat ID")
+    messages: List[NewChatMessage] = Field(..., description="List of messages in this new chat")
+
+
+class CreateChatResponse(BaseModel):
+    username: str = Field(..., description="Username")
+    journey_id: str = Field(..., description="Journey ID")
+    client_chat_id: str = Field(..., description="Client-side temp chat ID")
+    client_message_id: str = Field(..., description="Client-side temp message ID")
+    message_content: str = Field(..., description="Initial message content")
+    added_record: AddedRecord = Field(..., description="The created chat record details")
+
+
+class CreateMessageRequest(BaseModel):
+    username: str = Field(..., description="Username of the message sender")
+    journey_id: str = Field(..., description="Journey ID the chat belongs to")
+    chat_id: str = Field(..., description="Chat ID the message belongs to")
+    client_message_id: str = Field(..., description="Client-side temp message identifier")
+    message_content: str = Field(..., description="Content of the message")
+
+
+class CreateMessageResponse(BaseModel):
+    username: str = Field(..., description="Username")
+    journey_id: str = Field(..., description="Journey ID")
+    chat_id: str = Field(..., description="Chat ID")
+    client_message_id: str = Field(..., description="Client-side temp message ID")
+    message_content: str = Field(..., description="Message content")
+    added_record: AddedRecord = Field(..., description="The created message record details")

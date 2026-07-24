@@ -188,7 +188,7 @@ const IntroScreen = () => (
  * - Scrollable chat feed
  * - Fixed chat input bar at bottom
  */
-const ConsoleWorkspace = ({ selectedChat }) => {
+const ConsoleWorkspace = ({ selectedChat, onSendMessage }) => {
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState([]);
   const feedRef = useRef(null);
@@ -212,13 +212,17 @@ const ConsoleWorkspace = ({ selectedChat }) => {
   const handleSend = () => {
     const text = input.trim();
     if (!text) return;
-    const newMsg = {
-      id: `m-${Date.now()}`,
-      role: 'user',
-      content: text,
-      timestamp: new Date().toISOString(),
-    };
-    setMessages((prev) => [...prev, newMsg]);
+    if (onSendMessage) {
+      onSendMessage(selectedChat.id, text);
+    } else {
+      const newMsg = {
+        id: `m-${Date.now()}`,
+        role: 'user',
+        content: text,
+        timestamp: new Date().toISOString(),
+      };
+      setMessages((prev) => [...prev, newMsg]);
+    }
     setInput('');
   };
 

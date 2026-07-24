@@ -1,7 +1,9 @@
 from abc import ABC, abstractmethod
 from typing import Any, Dict, List, Optional
+from datetime import datetime, timezone
 
 from registry.journey_registry import MongoJourneyRegistry
+from utils.orbis_uuid import generate_prefixed_uuid, generate_uuidv7_str
 
 
 
@@ -200,3 +202,153 @@ class JourneyService:
 
     async def get_task_details(self, task_id: str) -> Optional[Dict[str, Any]]:
         return await self.journey_registry.get_task_details_by_id(task_id)
+
+    async def generate_id(self, entity_type: str) -> str:
+        """
+        Generate a prefixed UUIDv7 using functional dependency injection from the registry.
+        """
+        return await generate_prefixed_uuid(
+            entity_type=entity_type,
+            get_prefix_fn=self.journey_registry.get_prefix_by_type,
+            uuid_fn=generate_uuidv7_str
+        )
+
+    async def verify_access(self, username: str, journey_id: str) -> None:
+        """
+        Verify if the given user has access to the specified journey.
+        """
+        has_access = await self.journey_registry.verify_user_journey_access(username, journey_id)
+        if not has_access:
+            raise ValueError(f"User '{username}' does not have access to journey '{journey_id}'")
+
+    async def create_new_chat(self, chat_id: str, title: str, current_time: str, username: str, journey_id: str) -> None:
+        """
+        Insert chat and its participant/journey linkages in MongoDB.
+        """
+        # Insert to chats table
+        await self.journey_registry.db.chats.insert_one({
+            "id": chat_id,
+            "title": title,
+            "lastInteractionTime": current_time,
+            "datetime": current_time
+        })
+
+        # Insert to chat_users table
+        await self.journey_registry.db.chat_users.insert_one({
+            "chat_id": chat_id,
+            "username": username
+        })
+
+        # Insert to chat_journeys table
+        await self.journey_registry.db.chat_journeys.insert_one({
+            "chat_id": chat_id,
+            "journey_id": journey_id
+        })
+
+    async def create_new_message(self, message_id: str, chat_id: str, content: str, current_time: str, username: str) -> None:
+        """
+        Insert message and its chat linkage in MongoDB.
+        """
+        # Insert to messages table
+        await self.journey_registry.db.messages.insert_one({
+            "id": message_id,
+            "content": content,
+            "timestamp": current_time,
+            "username": username
+        })
+
+        # Insert to chat_messages table
+        await self.journey_registry.db.chat_messages.insert_one({
+            "chat_id": chat_id,
+            "message_id": message_id
+        })
+
+    async def create_chat_record(
+        self,
+        username: str,
+        journey_id: str,
+        client_chat_id: str,
+        client_message_id: str,
+        message_content: str
+    ) -> Dict[str, Any]:
+        """
+        Verify access, create chat, message, and linkage records in MongoDB using helpers.
+        """
+        # 1. Verify user journey access
+        await self.verify_access(username, journey_id)
+
+        # 2. Setup ID and times
+        chat_id = await self.generate_id("chat")
+        message_id = await self.generate_id("message")
+        current_time = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        title = message_content[:50]
+
+        # 3. Create chat and message records
+        await self.create_new_chat(chat_id, title, current_time, username, journey_id)
+        await self.create_new_message(message_id, chat_id, message_content, current_time, username)
+
+        # 4. Format API response structure
+        return {
+            "username": username,
+            "journey_id": journey_id,
+            "client_chat_id": client_chat_id,
+            "client_message_id": client_message_id,
+            "message_content": message_content,
+            "added_record": {
+                "username": username,
+                "journey_id": journey_id,
+                "chat_id": chat_id,
+                "messages": [
+                    {
+                        "id": message_id,
+                        "role": username,
+                        "content": message_content,
+                        "timestamp": current_time
+                    }
+                ]
+            }
+        }
+
+    async def create_message_record(
+        self,
+        username: str,
+        journey_id: str,
+        chat_id: str,
+        client_message_id: str,
+        message_content: str
+    ) -> Dict[str, Any]:
+        """
+        Verify access, create chat, message, and linkage records in MongoDB using helpers.
+        """
+        # 1. Verify user journey access
+        await self.verify_access(username, journey_id)
+
+        # 2. Setup ID and times
+        message_id = await self.generate_id("message")
+        current_time = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+        # 3. Create chat and message records
+        await self.create_new_message(message_id, chat_id, message_content, current_time, username)
+
+        # 4. Format API response structure
+        return {
+            "username": username,
+            "journey_id": journey_id,
+            "chat_id": chat_id,
+            "client_message_id": client_message_id,
+            "message_content": message_content,
+            "added_record": {
+                "username": username,
+                "journey_id": journey_id,
+                "chat_id": chat_id,
+                "messages": [
+                    {
+                        "id": message_id,
+                        "role": username,
+                        "content": message_content,
+                        "timestamp": current_time
+                    }
+                ]
+            }
+        }
+
