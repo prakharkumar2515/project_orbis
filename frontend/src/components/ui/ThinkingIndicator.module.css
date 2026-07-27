@@ -1,0 +1,52 @@
+/* ThinkingIndicator Module CSS */
+
+.indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 4px 6px 4px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-text-secondary, #64748b);
+  animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4285F4 0%, #9B72CB 50%, #D91480 100%);
+  animation: pulseDot 1.2s ease-in-out infinite alternate;
+}
+
+.text {
+  letter-spacing: -0.01em;
+  color: #475569;
+  font-weight: 500;
+  transition: opacity 0.3s ease;
+}
+
+@keyframes pulseDot {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.5;
+    box-shadow: 0 0 0 0 rgba(66, 133, 244, 0.4);
+  }
+  100% {
+    transform: scale(1.2);
+    opacity: 1;
+    box-shadow: 0 0 8px 2px rgba(217, 20, 128, 0.5);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

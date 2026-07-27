@@ -83,6 +83,8 @@ const ConsolePage = () => {
   const [selectedTaskId, setSelectedTaskId] = useState('');
   const [archivedTaskIds, setArchivedTaskIds] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isStreaming, setIsStreaming] = useState(false);
+  const [isContentLoading, setIsContentLoading] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -135,6 +137,7 @@ const ConsolePage = () => {
   }, []);
 
   const fetchTaskDetails = async (taskId) => {
+    setIsContentLoading(true);
     try {
       const headers = {
         'Authorization': `Bearer ${localStorage.getItem('orbis_token')}`,
@@ -148,10 +151,13 @@ const ConsolePage = () => {
       }
     } catch (err) {
       console.error("Failed to fetch task details:", err);
+    } finally {
+      setIsContentLoading(false);
     }
   };
 
   const fetchJourneyData = async (journeyId) => {
+    setIsContentLoading(true);
     try {
       const userJson = localStorage.getItem('orbis_user');
       if (!userJson) return;
@@ -196,6 +202,8 @@ const ConsolePage = () => {
       }
     } catch (err) {
       console.error("Failed to fetch journey chats and messages:", err);
+    } finally {
+      setIsContentLoading(false);
     }
   };
 
@@ -217,6 +225,7 @@ const ConsolePage = () => {
       setSelectedJourneyId(chatItem.journeyId);
 
       if (!chatItem.messages || chatItem.messages.length === 0) {
+        setIsContentLoading(true);
         try {
           const headers = {
             'Authorization': `Bearer ${localStorage.getItem('orbis_token')}`,
@@ -230,6 +239,8 @@ const ConsolePage = () => {
           }
         } catch (err) {
           console.error("Failed to fetch chat messages:", err);
+        } finally {
+          setIsContentLoading(false);
         }
       }
     }
@@ -313,6 +324,7 @@ const ConsolePage = () => {
   };
 
   const handleSendMessage = async (chatId, messageContent, taskId = null) => {
+    setIsStreaming(true);
     const clientMsgId = `m-${Date.now()}`;
     const localMsg = {
       id: clientMsgId,
@@ -511,6 +523,8 @@ const ConsolePage = () => {
       }
     } catch (err) {
       console.error("Error streaming agent response:", err);
+    } finally {
+      setIsStreaming(false);
     }
   };
 
@@ -589,7 +603,7 @@ const ConsolePage = () => {
               <p>Ask Orbis AI anything about this journey or start a new chat by clicking <strong>New Chat</strong> in the sidebar.</p>
             </div>
           ) : (
-            <ConsoleWorkspace selectedChat={selectedChat} onSendMessage={handleSendMessage} />
+            <ConsoleWorkspace selectedChat={selectedChat} onSendMessage={handleSendMessage} isStreaming={isStreaming} isLoadingContent={isContentLoading} />
           )
         ) : selectedJourneyId !== 'my_space' && activeTasks.length === 0 ? (
           <div className={styles.empty_state_screen}>
@@ -598,9 +612,9 @@ const ConsolePage = () => {
             <p>Great! All your tasks for this journey are completed, nothing is pending.</p>
           </div>
         ) : selectedTask ? (
-          <JourneyWorkspace selectedTask={selectedTask} onSendMessage={handleSendMessage} />
+          <JourneyWorkspace selectedTask={selectedTask} onSendMessage={handleSendMessage} isStreaming={isStreaming} isLoadingContent={isContentLoading} />
         ) : (
-          <ConsoleWorkspace selectedChat={undefined} onSendMessage={handleSendMessage} />
+          <ConsoleWorkspace selectedChat={undefined} onSendMessage={handleSendMessage} isStreaming={isStreaming} isLoadingContent={isContentLoading} />
         )}
       </main>
     </div>

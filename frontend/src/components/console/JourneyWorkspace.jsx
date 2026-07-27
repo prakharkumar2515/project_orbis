@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
 import styles from './JourneyWorkspace.module.css';
 import MarkdownRenderer from '../ui/MarkdownRenderer';
+import ThinkingIndicator from '../ui/ThinkingIndicator';
+import ContentSpinner from '../ui/ContentSpinner';
 
 const formattedTime = (isoString) => {
   if (!isoString) return '';
@@ -109,7 +111,7 @@ const AssistantMessage = ({ message }) => (
  * Mirrors ConsoleWorkspace visually, but has the task header, description,
  * and CTA buttons deeply integrated into the chat feed.
  */
-const JourneyWorkspace = ({ selectedTask, onSendMessage }) => {
+const JourneyWorkspace = ({ selectedTask, onSendMessage, isStreaming, isLoadingContent }) => {
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState([]);
   const feedRef = useRef(null);
@@ -195,85 +197,92 @@ const JourneyWorkspace = ({ selectedTask, onSendMessage }) => {
         </header>
 
         {/* Integrated Chat Feed & Task Details */}
-        <div
-          className={styles.feed}
-          ref={feedRef}
-          role="log"
-          aria-live="polite"
-          aria-label="Task workspace"
-        >
-          {/* Integrated Task Header (Inside the feed) */}
-          <div className={styles.task_header}>
-            <div className={styles.task_header__title_row}>
-              <h2 className={`${styles.task_header__title} ${selectedTask.status === 'Blocked' ? styles['task_header__title--blocked'] : ''}`}>
-                {selectedTask.status === 'Blocked' && (
-                  <span className={styles.blocked_title_icon}><BlockedIcon /></span>
-                )}
-                <span>{selectedTask.title}</span>
-              </h2>
-              <div className={styles.task_header__actions}>
-                <button
-                  className={styles.btn_blocked}
-                  disabled={selectedTask.status === 'Completed'}
-                >
-                  <BlockedIcon />
-                  {selectedTask.status === 'Blocked' ? 'Unblock' : 'Mark blocked'}
-                </button>
-                <button
-                  className={styles.btn_complete}
-                  disabled={selectedTask.status === 'Completed' || selectedTask.status === 'Blocked'}
-                >
-                  <CheckIcon />
-                  {selectedTask.status === 'Completed' ? 'Completed' : 'Mark Complete'}
-                </button>
+        {isLoadingContent ? (
+          <ContentSpinner text="Loading task details..." />
+        ) : (
+          <div
+            className={styles.feed}
+            ref={feedRef}
+            role="log"
+            aria-live="polite"
+            aria-label="Task workspace"
+          >
+            {/* Integrated Task Header (Inside the feed) */}
+            <div className={styles.task_header}>
+              <div className={styles.task_header__title_row}>
+                <h2 className={`${styles.task_header__title} ${selectedTask.status === 'Blocked' ? styles['task_header__title--blocked'] : ''}`}>
+                  {selectedTask.status === 'Blocked' && (
+                    <span className={styles.blocked_title_icon}><BlockedIcon /></span>
+                  )}
+                  <span>{selectedTask.title}</span>
+                </h2>
+                <div className={styles.task_header__actions}>
+                  <button
+                    className={styles.btn_blocked}
+                    disabled={selectedTask.status === 'Completed'}
+                  >
+                    <BlockedIcon />
+                    {selectedTask.status === 'Blocked' ? 'Unblock' : 'Mark blocked'}
+                  </button>
+                  <button
+                    className={styles.btn_complete}
+                    disabled={selectedTask.status === 'Completed' || selectedTask.status === 'Blocked'}
+                  >
+                    <CheckIcon />
+                    {selectedTask.status === 'Completed' ? 'Completed' : 'Mark Complete'}
+                  </button>
+                </div>
               </div>
+
+              <p className={styles.task_header__desc}>{selectedTask.longDescription || selectedTask.description}</p>
+
+              {(selectedTask.relatedResources || selectedTask.resources)?.length > 0 && (
+                <div className={styles.task_header__resources}>
+                  {(selectedTask.relatedResources || selectedTask.resources).map(res => (
+                    <a key={res.label} href={res.url} className={styles.resource_link} target="_blank" rel="noreferrer">
+                      <LinkIcon />
+                      {res.label}
+                    </a>
+                  ))}
+                </div>
+              )}
             </div>
 
-            <p className={styles.task_header__desc}>{selectedTask.longDescription || selectedTask.description}</p>
+            <div className={styles.header__divider} role="separator" />
 
-            {(selectedTask.relatedResources || selectedTask.resources)?.length > 0 && (
-              <div className={styles.task_header__resources}>
-                {(selectedTask.relatedResources || selectedTask.resources).map(res => (
-                  <a key={res.label} href={res.url} className={styles.resource_link} target="_blank" rel="noreferrer">
-                    <LinkIcon />
-                    {res.label}
-                  </a>
-                ))}
-              </div>
+            {messages.map((msg) =>
+              msg.role === 'user'
+                ? <UserMessage key={msg.id} message={msg} />
+                : <AssistantMessage key={msg.id} message={msg} />
             )}
           </div>
+        )}
 
-          <div className={styles.header__divider} role="separator" />
-
-          {messages.map((msg) =>
-            msg.role === 'user'
-              ? <UserMessage key={msg.id} message={msg} />
-              : <AssistantMessage key={msg.id} message={msg} />
-          )}
-        </div>
-
-        {/* Input bar */}
-        <div className={styles.input_bar} role="form" aria-label="Send a message">
-          <textarea
-            className={styles.input_bar__textarea}
-            placeholder="Ask the assistant for help..."
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={handleKeyDown}
-            rows={1}
-            aria-label="Message input"
-          />
-          <div className={styles.input_bar__actions}>
-            <button className={styles.input_bar__icon_btn} aria-label="Attach file"><AttachIcon /></button>
-            <button className={styles.input_bar__icon_btn} aria-label="Use microphone"><MicIcon /></button>
-            <button
-              className={styles.input_bar__send}
-              onClick={handleSend}
-              disabled={!input.trim()}
-              aria-label="Send message"
-            >
-              <SendIcon />
-            </button>
+        {/* Input bar section */}
+        <div className={styles.input_container}>
+          <ThinkingIndicator isStreaming={isStreaming} />
+          <div className={styles.input_bar} role="form" aria-label="Send a message">
+            <textarea
+              className={styles.input_bar__textarea}
+              placeholder="Ask the assistant for help..."
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={handleKeyDown}
+              rows={1}
+              aria-label="Message input"
+            />
+            <div className={styles.input_bar__actions}>
+              <button className={styles.input_bar__icon_btn} aria-label="Attach file"><AttachIcon /></button>
+              <button className={styles.input_bar__icon_btn} aria-label="Use microphone"><MicIcon /></button>
+              <button
+                className={styles.input_bar__send}
+                onClick={handleSend}
+                disabled={!input.trim()}
+                aria-label="Send message"
+              >
+                <SendIcon />
+              </button>
+            </div>
           </div>
         </div>
       </div>

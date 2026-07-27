@@ -2,6 +2,8 @@ import { useState, useRef, useEffect } from 'react';
 import { ACTIVE_THREAD } from '../../constants/console';
 import styles from './ConsoleWorkspace.module.css';
 import MarkdownRenderer from '../ui/MarkdownRenderer';
+import ThinkingIndicator from '../ui/ThinkingIndicator';
+import ContentSpinner from '../ui/ContentSpinner';
 
 /* ---- Icon atoms ---- */
 const AttachIcon = () => (
@@ -185,7 +187,7 @@ const IntroScreen = () => (
  * - Scrollable chat feed
  * - Fixed chat input bar at bottom
  */
-const ConsoleWorkspace = ({ selectedChat, onSendMessage }) => {
+const ConsoleWorkspace = ({ selectedChat, onSendMessage, isStreaming, isLoadingContent }) => {
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState([]);
   const feedRef = useRef(null);
@@ -270,42 +272,49 @@ const ConsoleWorkspace = ({ selectedChat, onSendMessage }) => {
             <div className={styles.header__divider} role="separator" />
 
             {/* Chat feed */}
-            <div
-              className={styles.feed}
-              ref={feedRef}
-              role="log"
-              aria-live="polite"
-              aria-label="Chat messages"
-            >
-              {messages.map((msg) =>
-                msg.role === 'user'
-                  ? <UserMessage key={msg.id} message={msg} />
-                  : <AssistantMessage key={msg.id} message={msg} />
-              )}
-            </div>
+            {isLoadingContent ? (
+              <ContentSpinner text="Loading conversation..." />
+            ) : (
+              <div
+                className={styles.feed}
+                ref={feedRef}
+                role="log"
+                aria-live="polite"
+                aria-label="Chat messages"
+              >
+                {messages.map((msg) =>
+                  msg.role === 'user'
+                    ? <UserMessage key={msg.id} message={msg} />
+                    : <AssistantMessage key={msg.id} message={msg} />
+                )}
+              </div>
+            )}
 
-            {/* Input bar */}
-            <div className={styles.input_bar} role="form" aria-label="Send a message">
-              <textarea
-                className={styles.input_bar__textarea}
-                placeholder="Ask the assistant for help..."
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={handleKeyDown}
-                rows={1}
-                aria-label="Message input"
-              />
-              <div className={styles.input_bar__actions}>
-                <button className={styles.input_bar__icon_btn} aria-label="Attach file"><AttachIcon /></button>
-                <button className={styles.input_bar__icon_btn} aria-label="Use microphone"><MicIcon /></button>
-                <button
-                  className={styles.input_bar__send}
-                  onClick={handleSend}
-                  disabled={!input.trim()}
-                  aria-label="Send message"
-                >
-                  <SendIcon />
-                </button>
+            {/* Input bar section */}
+            <div className={styles.input_container}>
+              <ThinkingIndicator isStreaming={isStreaming} />
+              <div className={styles.input_bar} role="form" aria-label="Send a message">
+                <textarea
+                  className={styles.input_bar__textarea}
+                  placeholder="Ask the assistant for help..."
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  rows={1}
+                  aria-label="Message input"
+                />
+                <div className={styles.input_bar__actions}>
+                  <button className={styles.input_bar__icon_btn} aria-label="Attach file"><AttachIcon /></button>
+                  <button className={styles.input_bar__icon_btn} aria-label="Use microphone"><MicIcon /></button>
+                  <button
+                    className={styles.input_bar__send}
+                    onClick={handleSend}
+                    disabled={!input.trim()}
+                    aria-label="Send message"
+                  >
+                    <SendIcon />
+                  </button>
+                </div>
               </div>
             </div>
           </>

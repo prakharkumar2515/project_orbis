@@ -217,7 +217,17 @@
   margin-left: 4px;
 }
 
-/* ── Input bar ── */
+/* ── Input bar container & status indicator ── */
+.input_container {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: auto;
+  gap: 4px;
+  width: 100%;
+}
+
 .input_bar {
   flex-shrink: 0;
   display: flex;
@@ -228,7 +238,7 @@
   border-radius: var(--radius-2xl);
   padding: var(--space-3);
   box-shadow: 0px 8px 24px rgba(0,0,0,0.06);
-  margin-top: auto;
+  width: 100%;
 }
 
 .input_bar__textarea {
