@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import styles from './JourneyWorkspace.module.css';
+import MarkdownRenderer from '../ui/MarkdownRenderer';
 
 const formattedTime = (isoString) => {
   if (!isoString) return '';
@@ -92,11 +93,11 @@ const AssistantMessage = ({ message }) => (
   <div className={styles.assistant_msg}>
     <div className={styles.assistant_msg__body}>
       <div className={styles.assistant_msg__bubble}>
-        {message.segments ? (
+        {message.content ? (
+          <MarkdownRenderer content={message.content} />
+        ) : message.segments ? (
           <RichSegments segments={message.segments} />
-        ) : (
-          <p className={styles.rich_text}>{message.content}</p>
-        )}
+        ) : null}
       </div>
       <span className={styles.msg__time}>{formattedTime(message.timestamp || message.time)}</span>
     </div>

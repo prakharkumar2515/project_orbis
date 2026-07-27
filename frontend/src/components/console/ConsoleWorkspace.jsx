@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { ACTIVE_THREAD } from '../../constants/console';
 import styles from './ConsoleWorkspace.module.css';
+import MarkdownRenderer from '../ui/MarkdownRenderer';
 
 /* ---- Icon atoms ---- */
 const AttachIcon = () => (
@@ -97,15 +98,11 @@ const AssistantMessage = ({ message }) => (
   <div className={styles.assistant_msg}>
     <div className={styles.assistant_msg__body}>
       <div className={styles.assistant_msg__bubble}>
-        {/* Render content directly if simple string */}
-        {message.content && (
-          <p className={styles.rich_text}>{message.content}</p>
-        )}
-
-        {/* Main text segments if structured */}
-        {message.segments && (
+        {message.content ? (
+          <MarkdownRenderer content={message.content} />
+        ) : message.segments ? (
           <RichSegments segments={message.segments} />
-        )}
+        ) : null}
 
         {/* Code block */}
         {message.codeBlock && (

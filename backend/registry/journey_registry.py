@@ -206,6 +206,17 @@ class MongoJourneyRegistry:
             uuid_fn=generate_uuidv7_str
         )
 
+    async def get_user_full_name_by_username(self, username: str) -> str:
+        db = self.db
+        user_doc = await db.users.find_one({"username": username})
+        if not user_doc:
+            return username
+        first = user_doc.get("first_name", "")
+        last = user_doc.get("last_name", "")
+        if first or last:
+            return f"{first} {last}".strip()
+        return user_doc.get("name") or username
+
     async def get_journey_ids_by_username(self, username: str) -> List[str]:
         db = self.db
         cursor = db.user_journeys.find({"username": username})
@@ -455,6 +466,37 @@ class MongoJourneyRegistry:
         if not prefix:
             raise ValueError(f"Unsupported entity type: {entity_type}")
         return prefix
+
+    async def delete_chat(self, username: str, chat_id: str) -> bool:
+        db = self.db
+
+        # 1. Check if username has access to chat in chat_users document
+        user_access = await db.chat_users.find_one({"username": username, "chat_id": chat_id})
+        if not user_access:
+            raise ValueError(f"User '{username}' does not have access to chat '{chat_id}' or chat does not exist.")
+
+        # 2. Delete that record from chat_users
+        await db.chat_users.delete_many({"username": username, "chat_id": chat_id})
+
+        # 3. Get all message_id from chat_messages with given chat_id
+        cm_cursor = db.chat_messages.find({"chat_id": chat_id})
+        cm_list = await cm_cursor.to_list(length=10000)
+        message_ids = [cm["message_id"] for cm in cm_list if "message_id" in cm]
+
+        # 4. Delete all records from messages where id in fetched message_ids
+        if message_ids:
+            await db.messages.delete_many({"id": {"$in": message_ids}})
+
+        # 5. Delete all records from chat_messages with given chat_id
+        await db.chat_messages.delete_many({"chat_id": chat_id})
+
+        # Delete any chat_journeys record for chat_id
+        await db.chat_journeys.delete_many({"chat_id": chat_id})
+
+        # 6. Delete record from chats document with given chat_id
+        await db.chats.delete_one({"id": chat_id})
+
+        return True
 
     async def verify_user_journey_access(self, username: str, journey_id: str) -> bool:
         db = self.db

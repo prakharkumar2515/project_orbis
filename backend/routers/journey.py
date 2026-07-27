@@ -138,10 +138,27 @@ async def stream_agent_response(
                 assistant_message_id=assistant_message_id,
                 assistant_timestamp=assistant_timestamp,
                 message_content=request.message_content,
+                journey_id=request.journey_id,
                 task_id=request.task_id
             ),
             media_type="text/event-stream"
         )
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=str(e)
+        )
+
+
+@router.delete("/delete-chat", status_code=status.HTTP_200_OK)
+async def delete_chat(
+    username: str,
+    chat_id: str,
+    journey_service: JourneyService = Depends(get_journey_service),
+):
+    """Delete a chat and all associated messages if user has access."""
+    try:
+        return await journey_service.delete_user_chat(username=username, chat_id=chat_id)
     except ValueError as e:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,

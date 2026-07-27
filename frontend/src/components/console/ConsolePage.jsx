@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import ConsoleSidebar from './ConsoleSidebar';
 import ConsoleWorkspace from './ConsoleWorkspace';
 import JourneyWorkspace from './JourneyWorkspace';
+import { API_ENDPOINTS } from '../../config/api';
 import styles from './ConsolePage.module.css';
 
 /**
@@ -100,9 +101,9 @@ const ConsolePage = () => {
         };
 
         const [journeysRes, chatsRes, tasksRes] = await Promise.all([
-          fetch(`http://localhost:8000/api/v1/journey/user-journeys?username=${username}`, { headers }),
-          fetch(`http://localhost:8000/api/v1/journey/user-chats?username=${username}`, { headers }),
-          fetch(`http://localhost:8000/api/v1/journey/user-tasks?username=${username}`, { headers }),
+          fetch(`${API_ENDPOINTS.USER_JOURNEYS}?username=${username}`, { headers }),
+          fetch(`${API_ENDPOINTS.USER_CHATS}?username=${username}`, { headers }),
+          fetch(`${API_ENDPOINTS.USER_TASKS}?username=${username}`, { headers }),
         ]);
 
         if (journeysRes.ok && chatsRes.ok && tasksRes.ok) {
@@ -138,7 +139,7 @@ const ConsolePage = () => {
       const headers = {
         'Authorization': `Bearer ${localStorage.getItem('orbis_token')}`,
       };
-      const response = await fetch(`http://localhost:8000/api/v1/journey/task-details?task_id=${taskId}`, { headers });
+      const response = await fetch(`${API_ENDPOINTS.TASK_DETAILS}?task_id=${taskId}`, { headers });
       if (response.ok) {
         const details = await response.json();
         setUserTasks((prevTasks) =>
@@ -160,7 +161,7 @@ const ConsolePage = () => {
         'Authorization': `Bearer ${localStorage.getItem('orbis_token')}`,
       };
 
-      const response = await fetch(`http://localhost:8000/api/v1/journey/journey-data?username=${username}&journey_id=${journeyId}`, { headers });
+      const response = await fetch(`${API_ENDPOINTS.JOURNEY_DATA}?username=${username}&journey_id=${journeyId}`, { headers });
       if (response.ok) {
         const data = await response.json();
         
@@ -220,7 +221,7 @@ const ConsolePage = () => {
           const headers = {
             'Authorization': `Bearer ${localStorage.getItem('orbis_token')}`,
           };
-          const response = await fetch(`http://localhost:8000/api/v1/journey/chat-messages?chat_id=${chatId}`, { headers });
+          const response = await fetch(`${API_ENDPOINTS.CHAT_MESSAGES}?chat_id=${chatId}`, { headers });
           if (response.ok) {
             const msgs = await response.json();
             setUserChats((prevChats) =>
@@ -257,6 +258,32 @@ const ConsolePage = () => {
       } else {
         setSelectedTaskId('');
       }
+    }
+  };
+
+  const handleDeleteChat = async (chatId) => {
+    const userJson = localStorage.getItem('orbis_user');
+    const username = userJson ? JSON.parse(userJson).username : 'admin';
+
+    try {
+      const headers = {
+        'Authorization': `Bearer ${localStorage.getItem('orbis_token')}`,
+      };
+      const response = await fetch(`${API_ENDPOINTS.DELETE_CHAT}?username=${username}&chat_id=${chatId}`, {
+        method: 'DELETE',
+        headers,
+      });
+
+      if (response.ok) {
+        setUserChats((prevChats) => prevChats.filter((c) => c.id !== chatId));
+        if (selectedChatId === chatId) {
+          setSelectedChatId('');
+        }
+      } else {
+        console.error("Failed to delete chat:", await response.text());
+      }
+    } catch (err) {
+      console.error("Error deleting chat:", err);
     }
   };
 
@@ -347,7 +374,7 @@ const ConsolePage = () => {
         'Authorization': `Bearer ${localStorage.getItem('orbis_token')}`,
       };
 
-      const response = await fetch('http://localhost:8000/api/v1/journey/stream-agent-response', {
+      const response = await fetch(API_ENDPOINTS.STREAM_RESPONSE, {
         method: 'POST',
         headers,
         body: JSON.stringify(body),
@@ -551,6 +578,7 @@ const ConsolePage = () => {
         chats={chats}
         tasks={activeTasks}
         onNewChat={handleNewChat}
+        onDeleteChat={handleDeleteChat}
       />
       <main className={styles.main}>
         {activeTab === 'chat' ? (

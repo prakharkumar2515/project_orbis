@@ -1,0 +1,123 @@
+/* MarkdownRenderer Module CSS */
+
+.markdown_body {
+  font-family: var(--font-family, 'Inter', -apple-system, BlinkMacSystemFont, sans-serif);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--color-text-primary, #1f2937);
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.h1 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+  color: #111827;
+  letter-spacing: -0.02em;
+}
+
+.h2 {
+  font-size: 1.18rem;
+  font-weight: 600;
+  margin-top: 0.85rem;
+  margin-bottom: 0.4rem;
+  color: #1f2937;
+  letter-spacing: -0.01em;
+}
+
+.h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-top: 0.75rem;
+  margin-bottom: 0.35rem;
+  color: #374151;
+}
+
+.p {
+  margin-bottom: 0.6rem;
+  line-height: 1.6;
+}
+
+.p:last-child {
+  margin-bottom: 0;
+}
+
+.bold {
+  font-weight: 600;
+  color: #111827;
+}
+
+.italic {
+  font-style: italic;
+}
+
+.ul {
+  list-style-type: disc;
+  padding-left: 1.4rem;
+  margin-top: 0.4rem;
+  margin-bottom: 0.6rem;
+}
+
+.ol {
+  list-style-type: decimal;
+  padding-left: 1.4rem;
+  margin-top: 0.4rem;
+  margin-bottom: 0.6rem;
+}
+
+.li {
+  margin-bottom: 0.25rem;
+  line-height: 1.55;
+}
+
+.blockquote {
+  border-left: 3.5px solid #4f46e5;
+  background: rgba(79, 70, 229, 0.05);
+  padding: 0.5rem 0.85rem;
+  margin: 0.6rem 0;
+  border-radius: 0 8px 8px 0;
+  color: #4b5563;
+  font-style: italic;
+}
+
+.inline_code {
+  font-family: 'Fira Code', 'Roboto Mono', Monaco, Consolas, monospace;
+  font-size: 0.85em;
+  background: rgba(0, 0, 0, 0.06);
+  color: #c026d3;
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.code_block {
+  background: #1e1e2e;
+  color: #f8f8f2;
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  overflow-x: auto;
+  margin: 0.6rem 0;
+  font-family: 'Fira Code', 'Roboto Mono', Monaco, Consolas, monospace;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+  font-size: 0.875rem;
+}
+
+.th, .td {
+  border: 1px solid #e5e7eb;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+
+.th {
+  background-color: #f9fafb;
+  font-weight: 600;
+}

@@ -54,4 +54,28 @@ export const USE_CASES = [
     },
     reverse: true,
   },
+  {
+    id: 'incident',
+    label: 'Incident Response',
+    headline: 'Slash downtime costs and resolve incidents instantly.',
+    body: 'Surface-link past incident reports, PRs, and Slack conversations to active outages in real-time. Preserve tribal knowledge that would otherwise be lost.',
+    bullets: [
+      { source: 'GitHub', detail: 'PRs with similar memory leak issues.' },
+      { source: 'Notion', detail: 'Post-mortem root cause documents.' },
+      { source: 'Slack',  detail: 'Quick terminal commands to resolve.' },
+    ],
+    demo: {
+      query: 'Alert: Database connection pool timeout',
+      answer: [
+        { text: 'System: Found related issue from 6 months ago. Root cause identified in ' },
+        { text: 'Notion Post-mortem [1]', highlight: true },
+        { text: '. Run the following command to reset pool: ' },
+        { text: 'psql -U admin -c "SELECT pg_terminate_backend(pid);"', code: true },
+      ],
+      sources: [
+        { label: '[1] Notion', color: '#000000' },
+      ],
+    },
+    reverse: false,
+  },
 ];

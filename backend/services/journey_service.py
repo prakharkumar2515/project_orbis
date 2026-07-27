@@ -7,6 +7,11 @@ import time
 
 from registry.journey_registry import MongoJourneyRegistry
 from utils.orbis_uuid import generate_prefixed_uuid, generate_uuidv7_str
+from agent.external_task_agent import ExternalTaskAgent
+from agent.chat_agent import OrbisChatAgent
+from utils.logger import get_logger
+
+logger = get_logger("JourneyService")
 
 
 
@@ -62,44 +67,56 @@ class JourneyService:
         return result
 
     async def get_user_tasks(self, username: str) -> List[Dict[str, Any]]:
-        # 1. Get all journey IDs for the user
+        # 1. Resolve user's full name from database (e.g. "Prakhar Kumar")
+        full_name = await self.journey_registry.get_user_full_name_by_username(username)
+
+        # 2. Get all journey IDs for the user
         journey_ids = await self.journey_registry.get_journey_ids_by_username(username)
-        if not journey_ids:
-            return []
-
-        # Get journey names mapping
-        journeys = await self.journey_registry.get_journey_names_by_journey_ids(journey_ids)
-        journey_name_map = {j["id"]: j["name"] for j in journeys}
-
-        # 2. Get task IDs by journey ID
-        all_task_journey_items = []
-        for jid in journey_ids:
-            task_items = await self.journey_registry.get_task_ids_by_journey_id_and_username(jid, username)
-            all_task_journey_items.extend(task_items)
-
-        if not all_task_journey_items:
-            return []
-
-        task_ids = [item["task_id"] for item in all_task_journey_items]
-        task_details = await self.journey_registry.get_task_details_by_task_ids(task_ids)
-        task_details_map = {t["id"]: t for t in task_details}
-
+        
         result = []
-        for item in all_task_journey_items:
-            tid = item["task_id"]
-            jid = item["journey_id"]
-            detail = task_details_map.get(tid)
-            if detail:
-                result.append({
-                    "id": tid,
-                    "title": detail.get("title") or f"Task {tid}",
-                    "name": detail.get("title") or f"Task {tid}",
-                    "status": detail.get("status") or "Open",
-                    "assignedTime": detail.get("assignedOn") or "2026-07-23T12:00:00Z",
-                    "assignedOn": detail.get("assignedOn") or "2026-07-23T12:00:00Z",
-                    "journeyId": jid,
-                    "journeyName": journey_name_map.get(jid) or jid
-                })
+        if journey_ids:
+            # Get journey names mapping
+            journeys = await self.journey_registry.get_journey_names_by_journey_ids(journey_ids)
+            journey_name_map = {j["id"]: j["name"] for j in journeys}
+
+            # Get DB task IDs by journey ID
+            all_task_journey_items = []
+            for jid in journey_ids:
+                task_items = await self.journey_registry.get_task_ids_by_journey_id_and_username(jid, username)
+                all_task_journey_items.extend(task_items)
+
+            if all_task_journey_items:
+                task_ids = [item["task_id"] for item in all_task_journey_items]
+                task_details = await self.journey_registry.get_task_details_by_task_ids(task_ids)
+                task_details_map = {t["id"]: t for t in task_details}
+
+                for item in all_task_journey_items:
+                    tid = item["task_id"]
+                    jid = item["journey_id"]
+                    detail = task_details_map.get(tid)
+                    if detail:
+                        result.append({
+                            "id": tid,
+                            "title": detail.get("title") or f"Task {tid}",
+                            "name": detail.get("title") or f"Task {tid}",
+                            "status": detail.get("status") or "Open",
+                            "assignedTime": detail.get("assignedOn") or "2026-07-23T12:00:00Z",
+                            "assignedOn": detail.get("assignedOn") or "2026-07-23T12:00:00Z",
+                            "journeyId": jid,
+                            "journeyName": journey_name_map.get(jid) or jid
+                        })
+
+        # 3. Call ExternalTaskAgent to fetch external tasks from Neo4j & Qdrant (Jira / ServiceNow)
+        try:
+            external_agent = ExternalTaskAgent()
+            external_tasks = external_agent.get_tasks_for_user(full_name=full_name, username=username)
+            existing_ids = {t["id"] for t in result}
+            for ext_t in external_tasks:
+                if ext_t["id"] not in existing_ids:
+                    result.append(ext_t)
+                    existing_ids.add(ext_t["id"])
+        except Exception as e:
+            pass
 
         return result
 
@@ -123,6 +140,11 @@ class JourneyService:
                 "tasks": []
             })
         return result
+
+    async def delete_user_chat(self, username: str, chat_id: str) -> Dict[str, Any]:
+        """Delete a chat and all associated messages if user has access."""
+        success = await self.journey_registry.delete_chat(username=username, chat_id=chat_id)
+        return {"success": success, "chat_id": chat_id, "message": f"Chat '{chat_id}' deleted successfully."}
 
     async def get_journey_chats_and_messages(self, username: str, journey_id: str) -> Dict[str, Any]:
         # 3. get all chat_ids by using repositry fxn get_chat_ids_by_journey_id_and_username
@@ -187,6 +209,21 @@ class JourneyService:
                         "journeyName": journey_name
                     })
 
+        # Fetch external tasks matching journey_id
+        try:
+            full_name = await self.journey_registry.get_user_full_name_by_username(username)
+            external_agent = ExternalTaskAgent()
+            ext_tasks = external_agent.get_tasks_for_user(full_name=full_name, username=username)
+            existing_tids = {t["id"] for t in tasks_list}
+            for et in ext_tasks:
+                if et["id"] not in existing_tids:
+                    # Include if journey matches or if selecting private space
+                    if journey_id in ["my_space", "emp_001_space", "emp_001_spaec"] or et.get("journeyId") == journey_id:
+                        tasks_list.append(et)
+                        existing_tids.add(et["id"])
+        except Exception as e:
+            pass
+
         # 6. combine the details in service
         return {"chats": chats_list, "tasks": tasks_list}
 
@@ -204,7 +241,46 @@ class JourneyService:
         return messages
 
     async def get_task_details(self, task_id: str) -> Optional[Dict[str, Any]]:
-        return await self.journey_registry.get_task_details_by_id(task_id)
+        detail = await self.journey_registry.get_task_details_by_id(task_id)
+        if detail:
+            return detail
+
+        # Fallback for External Tasks (Jira / ServiceNow)
+        try:
+            from qdrant_client import QdrantClient
+            from agent.external_task_agent import QDRANT_URL, QDRANT_API_KEY
+            q_client = QdrantClient(url=QDRANT_URL, api_key=QDRANT_API_KEY)
+            points = q_client.scroll(collection_name="orbis_documents", limit=100)[0]
+            for p in points:
+                payload = p.payload or {}
+                meta = payload.get("metadata", {})
+                if payload.get("id") == task_id or meta.get("key") == task_id or meta.get("incidentNumber") == task_id:
+                    source = payload.get("source", "External")
+                    title = payload.get("title", task_id)
+                    status = meta.get("status", "Open")
+                    body = payload.get("text", "")
+                    progress = 100 if status in ["Done", "Resolved", "Completed"] else (50 if status in ["In Progress", "In Review"] else 0)
+
+                    return {
+                        "id": task_id,
+                        "title": f"[{source}] {title}",
+                        "shortDescription": body[:120] + "..." if len(body) > 120 else body,
+                        "description": body,
+                        "status": status,
+                        "priority": meta.get("priority") or meta.get("severity") or "Medium",
+                        "category": source,
+                        "progress": progress,
+                        "deadline": None,
+                        "assignedOn": meta.get("createdAt") or "2026-07-23T12:00:00Z",
+                        "assignedTime": meta.get("createdAt") or "2026-07-23T12:00:00Z",
+                        "assignedBy": meta.get("reporter") or meta.get("owner") or "Orbis AI",
+                        "resources": [],
+                        "taskChat": None
+                    }
+        except Exception as e:
+            pass
+
+        return None
 
     async def generate_id(self, entity_type: str) -> str:
         """
@@ -397,28 +473,49 @@ class JourneyService:
         assistant_message_id: str,
         assistant_timestamp: str,
         message_content: str,
+        journey_id: str,
         task_id: Optional[str] = None
     ):
         """
-        Stream mock agent response word-by-word and save the completed message to MongoDB.
+        Fetch complete user chat history, invoke OrbisChatAgent with Qdrant & Neo4j tools,
+        stream token-by-token response via SSE, and store the final message in MongoDB.
         """
-        task_suffix = f" for task {task_id}" if task_id else ""
-        mock_response = (
-            f"Hello! I am Orbis AI, your digital assistant for the journey. "
-            f"I have received your message: '{message_content}'. Let's work together to complete your tasks!{task_suffix}"
-        )
 
-        words = mock_response.split(" ")
+
+        async def get_journey_title_by_id(journey_id: str) -> str:
+            journeys = await self.journey_registry.get_journey_names_by_journey_ids([journey_id])
+            return journeys[0]["name"] if journeys else journey_id
+
+        project = await get_journey_title_by_id(journey_id)
+
+        # 1. Fetch complete chat history for this chat_id
+        chat_history = await self.journey_registry.get_messages_by_chat_id(chat_id)
+        task = ""
+        if task_id:
+            task = await self.get_task_details(task_id)
+
+        # 2. Instantiate LangChain Chat Agent
+        agent = OrbisChatAgent()
         accumulated_content = ""
 
-        for i, word in enumerate(words):
-            chunk = word if i == 0 else " " + word
-            accumulated_content += chunk
+        # 3. Stream agent response tokens chunk-by-chunk
+        # try:
+        if True:
+            async for token in agent.stream_agent_response(
+                chat_history=chat_history,
+                latest_query=message_content,
+                task=str(task),
+                project=project
+            ):
+                accumulated_content += token
+                yield f"data: {json.dumps({'content': token, 'id': assistant_message_id, 'username': 'orbis', 'timestamp': assistant_timestamp, 'chat_id': chat_id})}\n\n"
+        # except Exception as e:
+        #     logger.error(f"Error during agent response streaming: {e}")
+        #     fallback_text = " I encountered an issue retrieving information from the enterprise knowledge graph."
+        #     accumulated_content += fallback_text
+        #     yield f"data: {json.dumps({'content': fallback_text, 'id': assistant_message_id, 'username': 'orbis', 'timestamp': assistant_timestamp, 'chat_id': chat_id})}\n\n"
 
-            yield f"data: {json.dumps({'content': chunk, 'id': assistant_message_id, 'username': 'orbis', 'timestamp': assistant_timestamp, 'chat_id': chat_id})}\n\n"
-            await asyncio.sleep(0.08)
-
-        # Store message to DB
+        # 4. Store complete assistant message into MongoDB
         await self.create_new_message(
             message_id=assistant_message_id,
             chat_id=chat_id,

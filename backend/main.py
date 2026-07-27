@@ -1,3 +1,4 @@
+import os
 import uvicorn
 from config import get_settings
 
@@ -5,12 +6,14 @@ from config import get_settings
 def main():
     """Entrypoint to run the Project Orbis FastAPI server."""
     settings = get_settings()
-    print(f"🚀 Starting {settings.APP_NAME} on http://{settings.HOST}:{settings.PORT}")
+    host = str(settings.HOST).strip('"').strip("'")
+    port = int(os.environ.get("PORT", settings.PORT))
+    print(f"🚀 Starting {settings.APP_NAME} on http://{host}:{port}")
     uvicorn.run(
         "app:app",
-        host=settings.HOST,
-        port=settings.PORT,
-        reload=settings.DEBUG,
+        host=host,
+        port=port,
+        reload=False,
     )
 
 

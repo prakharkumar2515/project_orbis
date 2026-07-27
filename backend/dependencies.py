@@ -1,5 +1,5 @@
 from pathlib import Path
-from fastapi import Depends
+from fastapi import Depends, HTTPException, status
 
 from agent.orbis_agent import OrbisLangGraphAgent, create_orbis_agent
 from config import get_settings
@@ -32,8 +32,22 @@ def get_query_service(
 
 
 def get_mongo_db():
-    from database.documents import JourneyDocument
-    return JourneyDocument.get_settings().pymongo_db
+    """Return the pymongo database from the Beanie document settings.
+
+    Raises HTTP 503 if the database was not initialized on startup (e.g. due to
+    a transient MongoDB connection failure). This prevents opaque 500 errors from
+    a CollectionWasNotInitialized exception propagating to the client.
+    """
+    try:
+        from beanie.exceptions import CollectionWasNotInitialized
+        from database.documents import JourneyDocument
+        return JourneyDocument.get_settings().pymongo_db
+    except Exception:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Database not available. The service is starting up or the database connection failed.",
+        )
+
 
 
 def get_auth_registry(db = Depends(get_mongo_db)) -> BaseAuthRegistry:

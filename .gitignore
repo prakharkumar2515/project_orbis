@@ -1,3 +1,7 @@
 .venv
 __pycache__
 .DS_Store
+jobs/data_inegstion
+jobs/mock_data
+.gcloud-sdk
+jobs

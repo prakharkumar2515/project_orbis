@@ -27,8 +27,8 @@ const ProtectedRoute = ({ children }) => {
 const App = () => (
   <BrowserRouter>
     <Routes>
-      <Route path="/"        element={<LandingPage />} />
-      <Route path="/login"   element={<LoginPage />} />
+      <Route path="/" element={<LandingPage />} />
+      <Route path="/login" element={<LoginPage />} />
       <Route
         path="/console"
         element={
@@ -37,7 +37,7 @@ const App = () => (
           </ProtectedRoute>
         }
       />
-      <Route path="*"        element={<Navigate to="/" replace />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   </BrowserRouter>
 );

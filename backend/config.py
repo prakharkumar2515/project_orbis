@@ -21,7 +21,7 @@ class Settings(BaseSettings):
     KUZU_DB_PATH: str = "./data/kuzu_db"
 
     # MongoDB configuration
-    MONGO_URI: str = "mongodb://localhost:27017"
+    MONGO_URI: str = "mongodb+srv://prakhar_db_user:Mm2gDMabiVv9EYmR@prject-orbis.ihtogey.mongodb.net/?appName=prject-orbis"
     MONGO_DB_NAME: str = "project_orbis"
 
     # Worker configuration
