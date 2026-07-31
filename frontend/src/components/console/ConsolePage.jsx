@@ -24,11 +24,11 @@ const AllTasksCompletedGraphic = () => (
         <feComposite in="SourceGraphic" in2="blur" operator="over" />
       </filter>
     </defs>
-    
+
     <circle cx="100" cy="100" r="70" fill="url(#taskGrad1)" filter="url(#taskGlow)" />
     <circle cx="100" cy="100" r="45" fill="url(#taskGrad2)" />
     <path d="M78 102 L92 116 L125 80" stroke="#ffffff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-    
+
     {/* Floating elements */}
     <circle cx="40" cy="50" r="5" fill="rgba(16, 185, 129, 0.6)" />
     <circle cx="165" cy="135" r="3" fill="rgba(16, 185, 129, 0.4)" />
@@ -53,16 +53,16 @@ const NoChatsGraphic = () => (
         <feComposite in="SourceGraphic" in2="blur" operator="over" />
       </filter>
     </defs>
-    
+
     <circle cx="100" cy="100" r="70" fill="url(#chatGrad2)" filter="url(#chatGlow)" />
     <path d="M135 70C135 56.1929 123.807 45 110 45H70C56.1929 45 45 56.1929 45 70V95C45 108.807 56.1929 120 70 120H82L105 140L107 120H110C123.807 120 135 108.807 135 95V70Z" fill="url(#chatGrad1)" stroke="var(--color-border-soft)" strokeWidth="2" />
     <path d="M155 85C155 75.6112 147.389 68 138 68V95C138 111.569 124.569 125 108 125H102C102 134.389 109.611 142 119 142H128L145 156L147 142H149C158.389 142 166 134.389 166 125V85H155Z" fill="var(--color-bg-secondary)" opacity="0.6" stroke="var(--color-border-soft)" strokeWidth="1.5" />
-    
+
     {/* Typing dots */}
     <circle cx="70" cy="82" r="3.5" fill="var(--color-text-secondary)" />
     <circle cx="90" cy="82" r="3.5" fill="var(--color-text-secondary)" />
     <circle cx="110" cy="82" r="3.5" fill="var(--color-text-secondary)" />
-    
+
     {/* Floating elements */}
     <circle cx="35" cy="135" r="4" fill="var(--color-text-link)" opacity="0.4" />
     <path d="M165 45 L165 53 M161 49 L169 49" stroke="var(--color-text-link)" strokeWidth="2" strokeLinecap="round" opacity="0.6" />
@@ -170,7 +170,7 @@ const ConsolePage = () => {
       const response = await fetch(`${API_ENDPOINTS.JOURNEY_DATA}?username=${username}&journey_id=${journeyId}`, { headers });
       if (response.ok) {
         const data = await response.json();
-        
+
         // Update chats state
         setUserChats((prevChats) => {
           const otherChats = prevChats.filter((c) => c.journeyId !== journeyId);
@@ -214,7 +214,7 @@ const ConsolePage = () => {
       setSelectedTaskId('');
       return;
     }
-    
+
     fetchJourneyData(journeyId);
   };
 
@@ -339,12 +339,12 @@ const ConsolePage = () => {
         prevTasks.map((t) =>
           t.id === taskId
             ? {
-                ...t,
-                taskChat: {
-                  ...t.taskChat,
-                  messages: [...(t.taskChat?.messages || []), localMsg],
-                },
-              }
+              ...t,
+              taskChat: {
+                ...t.taskChat,
+                messages: [...(t.taskChat?.messages || []), localMsg],
+              },
+            }
             : t
         )
       );
