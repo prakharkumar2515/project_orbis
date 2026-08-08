@@ -1,0 +1,36 @@
+/* ============================================================
+   LandingPage Scoped Dark Theme (Design 3: Glassmorphism Control Room)
+   All tokens & styles are isolated inside .landingPage so that
+   LoginPage and ConsolePage remain 100% unaffected.
+   ============================================================ */
+
+.landingPage {
+  /* Scoped dark mode design tokens */
+  --color-bg-base:      #08090a;
+  --color-bg-elevated:  #0d0e10;
+  --color-bg-surface:   rgba(255, 255, 255, 0.04);
+  --color-bg-surface-hover: rgba(255, 255, 255, 0.07);
+  --color-bg-surface-active: rgba(255, 255, 255, 0.10);
+
+  --color-text-primary:   #ffffff;
+  --color-text-secondary: rgba(255, 255, 255, 0.60);
+  --color-text-tertiary:  rgba(255, 255, 255, 0.40);
+  --color-text-muted:     rgba(255, 255, 255, 0.28);
+  --color-text-link:      #a78bfa;
+  --color-text-accent:    #c4b5fd;
+  --color-text-success:   #34d399;
+  --color-text-warning:   #fb923c;
+
+  --color-border:      rgba(255, 255, 255, 0.08);
+  --color-border-soft: rgba(255, 255, 255, 0.05);
+  --color-border-glow: rgba(155, 114, 203, 0.30);
+
+  --gradient-brand-text: linear-gradient(90deg, #a78bfa 0%, #f472b6 50%, #fb923c 100%);
+  --shadow-card: 0 1px 0 rgba(255,255,255,0.06) inset, 0 8px 32px rgba(0,0,0,0.40);
+
+  background-color: var(--color-bg-base);
+  color: var(--color-text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+  font-family: var(--font-family);
+}

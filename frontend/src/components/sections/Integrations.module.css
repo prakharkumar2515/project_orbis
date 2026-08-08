@@ -1,50 +1,96 @@
 .integrations {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-10);
-  background-color: var(--color-bg-primary);
-  border-bottom: 1px solid var(--color-border-soft);
-  padding: var(--space-20) var(--space-10);
+  position: relative;
+  padding: 80px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  overflow: hidden;
 }
 
-/* Section label */
+.integrations__label_wrap {
+  text-align: center;
+  margin-bottom: 40px;
+  padding: 0 32px;
+}
+
 .integrations__label {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.28);
+  letter-spacing: 1.5px;
   text-transform: uppercase;
-  letter-spacing: var(--tracking-wide);
 }
 
-/* Tool logos belt */
-.integrations__belt {
+/* Marquee */
+.integrations__marquee_wrap {
+  overflow: hidden;
+  width: 100%;
+}
+
+.integrations__marquee_track {
   display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-12);
-  padding: var(--space-8) 0;
+  gap: 12px;
+  width: max-content;
+  animation: marquee 30s linear infinite;
 }
 
-/* Individual logo + name */
+.integrations__marquee_track:hover {
+  animation-play-state: paused;
+}
+
 .integrations__item {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: var(--space-2);
-  color: #9aa0a6;
-  transition: color 0.2s ease, transform 0.2s ease;
+  gap: 12px;
+  padding: 12px 20px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 9999px;
+  white-space: nowrap;
+  transition: background 150ms ease, border-color 150ms ease;
   cursor: default;
 }
 
 .integrations__item:hover {
-  color: var(--color-text-secondary);
-  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.integrations__logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.85;
+  transition: opacity 150ms ease;
+}
+
+.integrations__item:hover .integrations__logo {
+  opacity: 1;
 }
 
 .integrations__name {
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: 0.02em;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.60);
+  letter-spacing: -0.3px;
+}
+
+/* Edge fades */
+.integrations__fade_left,
+.integrations__fade_right {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 180px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.integrations__fade_left {
+  left: 0;
+  background: linear-gradient(to right, #08090a, transparent);
+}
+
+.integrations__fade_right {
+  right: 0;
+  background: linear-gradient(to left, #08090a, transparent);
 }

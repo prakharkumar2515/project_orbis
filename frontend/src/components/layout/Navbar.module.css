@@ -1,71 +1,111 @@
 .navbar {
-  position: sticky;
+  position: fixed;
   top: 0;
-  z-index: 50;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: var(--navbar-height);
-  padding: 0 var(--space-10);
-  background-color: var(--color-bg-primary);
-  border-bottom: 1px solid var(--color-border-soft);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  left: 0;
+  right: 0;
+  z-index: 100;
+  height: 68px;
+  transition: background 250ms ease, border-color 250ms ease, backdrop-filter 250ms ease;
+  border-bottom: 1px solid transparent;
 }
 
-/* Brand */
+.navbar--scrolled {
+  background: rgba(8, 9, 10, 0.80);
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.navbar__inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 32px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
 .navbar__brand {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 12px;
   text-decoration: none;
 }
 
 .navbar__wordmark {
-  font-size: 15px;
-  font-weight: var(--font-weight-bold);
-  letter-spacing: var(--tracking-widest);
-  color: var(--color-text-primary);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #ffffff;
 }
 
-/* Nav links */
 .navbar__nav {
   display: flex;
   align-items: center;
-  gap: var(--space-8);
+  gap: 4px;
+  margin-left: 24px;
+  flex: 1;
 }
 
 .navbar__link {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text-secondary);
-  text-decoration: none;
-  transition: color 0.15s ease;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.60);
+  padding: 8px 12px;
+  border-radius: 8px;
+  transition: color 150ms ease, background 150ms ease;
+  letter-spacing: -0.3px;
 }
 
 .navbar__link:hover {
-  color: var(--color-text-primary);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.04);
 }
 
-/* CTA — styled as a pill link (no button element, uses Link from react-router-dom) */
-.navbar__cta {
-  display: inline-flex;
+.navbar__actions {
+  display: flex;
   align-items: center;
-  gap: var(--space-2);
-  background-color: var(--color-bg-secondary);
-  border: 1px solid var(--color-border-soft);
-  border-radius: var(--radius-full);
-  padding: 8px var(--space-5);
-  font-family: var(--font-family);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text-primary);
-  text-decoration: none;
-  cursor: pointer;
-  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.navbar__signin {
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.60);
+  padding: 8px 12px;
+  border-radius: 8px;
+  transition: color 150ms ease;
+  letter-spacing: -0.3px;
+}
+
+.navbar__signin:hover {
+  color: #ffffff;
+}
+
+.navbar__cta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #08090a;
+  background: #ffffff;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  letter-spacing: -0.3px;
+  transition: opacity 150ms ease, transform 150ms ease;
+  white-space: nowrap;
 }
 
 .navbar__cta:hover {
-  background-color: #eeeff0;
-  box-shadow: var(--shadow-xs);
+  opacity: 0.90;
+  transform: translateY(-1px);
+}
+
+@media (max-width: 768px) {
+  .navbar__nav { display: none; }
+  .navbar__signin { display: none; }
+  .navbar__cta { padding: 8px 14px; }
 }
