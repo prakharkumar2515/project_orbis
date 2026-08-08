@@ -4,8 +4,8 @@ import OrbisLogo from '../../assets/OrbisLogo';
 import styles from './Navbar.module.css';
 
 const NAV_LINKS = [
-  { label: 'Product',      href: '#product' },
-  { label: 'Use Cases',    href: '#use-cases' },
+  { label: 'Product', href: '#product' },
+  { label: 'Use Cases', href: '#use-cases' },
   { label: 'Integrations', href: '#integrations' },
 ];
 
@@ -39,9 +39,9 @@ const Navbar = () => {
 
         {/* CTAs */}
         <div className={styles.navbar__actions}>
-          <Link to="/login" className={styles.navbar__signin}>Sign In</Link>
-          <Link to="/login" className={styles.navbar__cta} aria-label="Request early access">
-            Request Access
+          {/* <Link to="/login" className={styles.navbar__signin}>Sign In</Link> */}
+          <Link to="/login" className={styles.navbar__cta} aria-label="Sign In">
+            Sign In
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <line x1="5" y1="12" x2="19" y2="12" />
               <polyline points="12 5 19 12 12 19" />

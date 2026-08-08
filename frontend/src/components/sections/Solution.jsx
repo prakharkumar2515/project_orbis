@@ -35,6 +35,27 @@ const CAPABILITIES = [
     body: 'Orbis continuously indexes new artifacts in real-time. Every PR, message, doc, and ticket automatically enriches the knowledge graph.',
   },
   {
+    id: 'onboarding',
+    size: 'large',
+    icon: (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+        <circle cx="8.5" cy="7" r="4"/>
+        <polyline points="17 11 19 13 23 9"/>
+      </svg>
+    ),
+    title: 'Quick Project Onboarding',
+    body: 'New team members get instant synthesis of active PRs, architecture specs, Slack discussions, and key decision history — eliminating weeks of onboarding drag.',
+    demo: {
+      query: 'Generate onboarding briefing for #proj-payments-v2',
+      results: [
+        { tool: 'Orbis Synthesis', icon: '⚡', text: 'Synthesized 42 Notion specs, 184 Slack threads & 12 PRs' },
+        { tool: 'Architecture',    icon: '🏗️', text: 'Key decision: OAuth 2.0 PKCE auth flow' },
+        { tool: 'Key Contacts',     icon: '👤', text: '@anika (Backend Lead), @marcus (Tech Lead)' },
+      ],
+    },
+  },
+  {
     id: 'alerts',
     size: 'small',
     icon: (
@@ -48,7 +69,7 @@ const CAPABILITIES = [
   },
   {
     id: 'ai',
-    size: 'large',
+    size: 'full',
     icon: (
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
         <path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2z"/>
